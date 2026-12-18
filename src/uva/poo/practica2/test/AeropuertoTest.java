@@ -4,357 +4,302 @@ import static org.junit.Assert.*;
 
 import es.uva.inf.poo.maps.GPSCoordinate;
 import fabricante.externo.tarjeta.TarjetaEmbarque;
-import uva.poo.practica2.Aeropuerto;
-import uva.poo.practica2.Avion;
-import uva.poo.practica2.CintaRecogida;
-import uva.poo.practica2.Maleta;
-import uva.poo.practica2.Viajero;
-import uva.poo.practica2.Vuelo;
-
 import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
+import uva.poo.practica2.Aeropuerto;
+import uva.poo.practica2.AeropuertoInternacional;
+import uva.poo.practica2.AeropuertoRegional;
+import uva.poo.practica2.Avion;
+import uva.poo.practica2.AvionCarga;
+import uva.poo.practica2.AvionRegional;
+import uva.poo.practica2.CintaConvencional;
+import uva.poo.practica2.CintaEspecial;
+import uva.poo.practica2.CintaRecogida;
+import uva.poo.practica2.MaletaEstandar;
+import uva.poo.practica2.Viajero;
+import uva.poo.practica2.Vuelo;
 
 /**
- * Pruebas unitarias de la clase Aeropuerto.
+ * Pruebas unitarias de la clase abstracta Aeropuerto.
  * 
  * @author pablmer
  * @author seraran
  */
 public class AeropuertoTest {
 
-	private Aeropuerto aeropuerto;
+	private static final double ERROR_ADMISIBLE = 0.001;
 	private GPSCoordinate coordVillanubla;
 	private GPSCoordinate coordMadrid;
-	private Avion avion;
+	private Aeropuerto regional;
+	private Aeropuerto internacional;
+	private Avion avionRegional;
+	private Avion avionCarga;
 	private LocalDateTime salida;
 	private LocalDateTime llegada;
-	private Vuelo vuelo1;
-	private Vuelo vuelo2;
-	private CintaRecogida cinta1;
-	private CintaRecogida cinta2;
+	private Vuelo vueloSalidaVll;
+	private Vuelo vueloLlegadaVll;
+	private CintaRecogida cintaConv1;
+	private CintaRecogida cintaConv2;
+	private CintaRecogida cintaEsp;
 
 	@Before
 	public void setUp() {
 		coordVillanubla = new GPSCoordinate(41.706111, -4.851944);
 		coordMadrid = new GPSCoordinate(40.471926, -3.56264);
-		aeropuerto = new Aeropuerto("Villanubla", "vll", "Carretera Adanero-Gijon", coordVillanubla, "España", 2, 2);
+		regional = new AeropuertoRegional("Villanubla", "vll", "Carretera Adanero",
+				coordVillanubla, "España", new double[] { 2000.0, 2600.0 }, 2, 2, 150.0);
+		internacional = new AeropuertoInternacional("Barajas", "mad", "Av. Hispanidad",
+				coordMadrid, "España", new double[] { 3800.0, 4200.0 }, 3, 3, 400.0, 2.0);
 
-		avion = new Avion("43FE23", "Boeing 21", 20, 40, 100, 1000.0, 200);
+		avionRegional = new AvionRegional("EC-REG", "CRJ-900", 10, 50, 1500.0, 80, 2100.0);
+		avionCarga = new AvionCarga("EC-CRG", "B747F", 2, 20000.0, 200, 3400.0);
 		salida = LocalDateTime.of(2026, 10, 20, 10, 0);
 		llegada = LocalDateTime.of(2026, 10, 20, 11, 30);
-		vuelo1 = new Vuelo("ISH34", avion, salida, llegada, coordVillanubla, coordMadrid);
-		vuelo2 = new Vuelo("IBE123", avion, salida, llegada, coordMadrid, coordVillanubla);
 
-		cinta1 = new CintaRecogida("C1", 2000.0, 200);
-		cinta1.setOperativa(true);
-		cinta2 = new CintaRecogida("C2", 1500.0, 150);
+		vueloSalidaVll = new Vuelo("VLL01", avionRegional, salida, llegada, coordVillanubla, coordMadrid);
+		vueloLlegadaVll = new Vuelo("VLL02", avionRegional, salida, llegada, coordMadrid, coordVillanubla);
+
+		cintaConv1 = new CintaConvencional("C1", 500.0, 50);
+		cintaConv1.setOperativa(true);
+		cintaConv2 = new CintaConvencional("C2", 500.0, 50);
+		cintaEsp = new CintaEspecial("CE1", 500.0, 20);
+		cintaEsp.setOperativa(true);
 	}
 
 	@Test
-	public void testEstadoInicial() {
-		assertEquals("Villanubla", aeropuerto.getNombre());
-		assertEquals("VLL", aeropuerto.getCodigoIATA());
-		assertEquals("Carretera Adanero-Gijon", aeropuerto.getDireccion());
-		assertEquals(coordVillanubla, aeropuerto.getCoordenadas());
-		assertEquals("España", aeropuerto.getPais());
-		assertEquals(0, aeropuerto.getVuelos().length);
-		assertEquals(0, aeropuerto.getCintas().length);
-		assertNotNull(aeropuerto.toString());
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaNombreNulo() {
-		@SuppressWarnings("unused")
-		Aeropuerto a = new Aeropuerto(null, "VLL", "Carretera", coordVillanubla, "España", 1, 1);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaNombreVacio() {
-		@SuppressWarnings("unused")
-		Aeropuerto a = new Aeropuerto("   ", "VLL", "Carretera", coordVillanubla, "España", 1, 1);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaIataNulo() {
-		@SuppressWarnings("unused")
-		Aeropuerto a = new Aeropuerto("Villanubla", null, "Carretera", coordVillanubla, "España", 1, 1);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaIataCortoAvlinf() {
-		@SuppressWarnings("unused")
-		Aeropuerto a = new Aeropuerto("Villanubla", "VL", "Carretera", coordVillanubla, "España", 1, 1);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaIataConNumeros() {
-		@SuppressWarnings("unused")
-		Aeropuerto a = new Aeropuerto("Villanubla", "V1L", "Carretera", coordVillanubla, "España", 1, 1);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaDireccionNula() {
-		@SuppressWarnings("unused")
-		Aeropuerto a = new Aeropuerto("Villanubla", "VLL", null, coordVillanubla, "España", 1, 1);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaCoordenadasNulas() {
-		@SuppressWarnings("unused")
-		Aeropuerto a = new Aeropuerto("Villanubla", "VLL", "Carretera", null, "España", 1, 1);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaPaisVacio() {
-		@SuppressWarnings("unused")
-		Aeropuerto a = new Aeropuerto("Villanubla", "VLL", "Carretera", coordVillanubla, "", 1, 1);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaMaxVuelosCeroAvlinf() {
-		@SuppressWarnings("unused")
-		Aeropuerto a = new Aeropuerto("Villanubla", "VLL", "Carretera", coordVillanubla, "España", 0, 1);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaMaxCintasCeroAvlinf() {
-		@SuppressWarnings("unused")
-		Aeropuerto a = new Aeropuerto("Villanubla", "VLL", "Carretera", coordVillanubla, "España", 1, 0);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testAddVueloNuloConAeropuertoLleno() {
-		Aeropuerto lleno = new Aeropuerto("Villanubla", "VLL", "Carretera", coordVillanubla, "España", 1, 1);
-		lleno.addVuelo(vuelo1);
-		lleno.addVuelo(null);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testAddVueloDeOtroAeropuerto() {
-		GPSCoordinate coordVallsur = new GPSCoordinate(41.623071, -4.749593);
-		Vuelo ajeno = new Vuelo("VLL99", avion, salida, llegada, coordMadrid, coordVallsur);
-		aeropuerto.addVuelo(ajeno);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testAddVueloRepetido() {
-		aeropuerto.addVuelo(vuelo1);
-		aeropuerto.addVuelo(vuelo1);
-	}
-
-	@Test(expected = IllegalStateException.class)
-	public void testAddVueloExcediendoCapacidad() {
-		aeropuerto.addVuelo(vuelo1);
-		aeropuerto.addVuelo(vuelo2);
-		Vuelo vuelo3 = new Vuelo("VLL03", avion, salida, llegada, coordVillanubla, coordMadrid);
-		aeropuerto.addVuelo(vuelo3);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testGetVueloNulo() {
-		aeropuerto.getVuelo(null);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testGetVueloNoExiste() {
-		aeropuerto.addVuelo(vuelo1);
-		aeropuerto.getVuelo("NO_EXISTE");
+	public void testCodigoIataSeNormalizaAMayusculas() {
+		assertEquals("VLL", regional.getCodigoIATA());
+		assertEquals("VLL", regional.getIdentificador());
 	}
 
 	@Test
-	public void testAddVueloEmbarcarYEliminar() {
-		aeropuerto.addVuelo(vuelo1);
-		aeropuerto.addVuelo(vuelo2);
-
-		Viajero p1 = new Viajero("1234567Z", "Antonio", "Gil Perez", 1);
-		aeropuerto.asignarPasajeroAVuelo("ISH34", p1);
-		assertTrue(p1.tieneTarjetaEmbarque());
-
-		Viajero p2 = new Viajero("12341424A", "Paco", "Sur", 1);
-		p2.asignarTarjetaEmbarque(aeropuerto.emitirNuevaTarjetaEmbarque());
-		aeropuerto.asignarPasajeroAVuelo("ISH34", p2);
-
-		Viajero p3 = new Viajero("132412412D", "ana", "de", 1);
-		vuelo1.addViajero(p3);
-
-		aeropuerto.realizarEmbarque("ISH34");
-		assertTrue(p1.isEmbarcado());
-		assertTrue(p2.isEmbarcado());
-		assertTrue(p3.isEmbarcado());
-
-		vuelo2.cancelar();
-		assertEquals(1, aeropuerto.obtenerVuelosOperativos().length);
-		assertEquals(1, aeropuerto.obtenerVuelosCancelados().length);
-		assertEquals(1, aeropuerto.obtenerVuelosRetrasados(salida.plusMinutes(15)).length);
-
-		aeropuerto.eliminarVuelo("ISH34");
-		assertEquals(1, aeropuerto.getVuelos().length);
-		assertEquals(vuelo2, aeropuerto.getVuelos()[0]);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testAsignarPasajeroNulo() {
-		aeropuerto.addVuelo(vuelo1);
-		aeropuerto.asignarPasajeroAVuelo("ISH34", null);
-	}
-
-	@Test(expected = IllegalStateException.class)
-	public void testEmbarcarVueloCancelado() {
-		aeropuerto.addVuelo(vuelo1);
-		vuelo1.cancelar();
-		aeropuerto.realizarEmbarque("ISH34");
-	}
-
-	@Test(expected = IllegalStateException.class)
-	public void testEmbarcarVueloDespegado() {
-		aeropuerto.addVuelo(vuelo1);
-		vuelo1.registrarDespegue(salida);
-		aeropuerto.realizarEmbarque("ISH34");
+	public void testGetNumPistasYLongitudMaxima() {
+		assertEquals(2, regional.getNumPistas());
+		assertEquals(2600.0, regional.getLongitudPistaMaxima(), ERROR_ADMISIBLE);
 	}
 
 	@Test
-	public void testRealizarEmbarqueConTarjetas() {
-		aeropuerto.addVuelo(vuelo1);
-		Viajero pasajero = new Viajero("1234567Z", "Antonio", "Gil Perez", 1);
-		aeropuerto.asignarPasajeroAVuelo("ISH34", pasajero);
+	public void testGetLongitudesPistasDevuelveCopiaDefensiva() {
+		double[] pistas = regional.getLongitudesPistas();
+		pistas[0] = 9999.0;
+		assertEquals(2000.0, regional.getLongitudesPistas()[0], ERROR_ADMISIBLE);
+	}
 
-		TarjetaEmbarque[] tarjetas = new TarjetaEmbarque[] { aeropuerto.emitirNuevaTarjetaEmbarque() };
-		aeropuerto.realizarEmbarque("ISH34", tarjetas);
-		assertTrue(pasajero.isEmbarcado());
-		assertSame(tarjetas[0], pasajero.getTarjetaEmbarque());
+	@Test
+	public void testSoloInternacionalTieneControlFronteras() {
+		assertFalse(regional.tieneControlFronteras());
+		assertTrue(internacional.tieneControlFronteras());
+	}
+
+	@Test
+	public void testSoloInternacionalAdmiteAvionCarga() {
+		assertFalse(regional.admiteAvion(avionCarga));
+		assertTrue(internacional.admiteAvion(avionCarga));
+	}
+
+	@Test
+	public void testSoloInternacionalAdmiteCintaEspecial() {
+		assertFalse(regional.admiteCinta(cintaEsp));
+		assertTrue(internacional.admiteCinta(cintaEsp));
+	}
+
+	@Test
+	public void testAddVueloDeLlegadaAsignaAeropuertoDestino() {
+		regional.addVuelo(vueloLlegadaVll);
+		assertTrue(vueloLlegadaVll.tieneAeropuertoDestino());
+		assertEquals(150.0, vueloLlegadaVll.getTasaAterrizaje(), ERROR_ADMISIBLE);
+	}
+
+	@Test
+	public void testAddVueloDeSalidaNoAsignaAeropuertoDestino() {
+		regional.addVuelo(vueloSalidaVll);
+		assertFalse(vueloSalidaVll.tieneAeropuertoDestino());
 	}
 
 	@Test(expected = IllegalArgumentException.class)
-	public void testRealizarEmbarqueArrayNulo() {
-		aeropuerto.addVuelo(vuelo1);
-		aeropuerto.realizarEmbarque("ISH34", null);
+	public void testAddVueloNulo() {
+		regional.addVuelo(null);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testAddVueloCoordenadasAjenas() {
+		GPSCoordinate otra = new GPSCoordinate(41.623071, -4.749593);
+		Vuelo ajeno = new Vuelo("AJ01", avionRegional, salida, llegada, coordMadrid, otra);
+		regional.addVuelo(ajeno);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testAddVueloDuplicado() {
+		regional.addVuelo(vueloSalidaVll);
+		regional.addVuelo(vueloSalidaVll);
 	}
 
 	@Test(expected = IllegalStateException.class)
-	public void testRealizarEmbarqueConTarjetasVueloCancelado() {
-		aeropuerto.addVuelo(vuelo1);
-		vuelo1.cancelar();
-		aeropuerto.realizarEmbarque("ISH34", new TarjetaEmbarque[0]);
+	public void testAddVueloExcediendoMaxVuelos() {
+		regional.addVuelo(vueloSalidaVll);
+		regional.addVuelo(vueloLlegadaVll);
+		Vuelo tercero = new Vuelo("VLL03", avionRegional, salida, llegada, coordVillanubla, coordMadrid);
+		regional.addVuelo(tercero);
+	}
+
+	@Test
+	public void testGetVueloDevuelveCopiaProfunda() {
+		regional.addVuelo(vueloSalidaVll);
+		Vuelo copia = regional.getVuelo("VLL01");
+		assertNotSame(vueloSalidaVll, copia);
+		copia.cancelar();
+		assertTrue(regional.getVuelo("VLL01").isOperativo());
+	}
+
+	@Test
+	public void testCancelarYRegistrarDespegueVueloDesdeAeropuerto() {
+		regional.addVuelo(vueloSalidaVll);
+		regional.addVuelo(vueloLlegadaVll);
+		regional.cancelarVuelo("VLL01");
+		regional.registrarDespegueVuelo("VLL02", salida);
+		assertEquals(1, regional.obtenerVuelosCancelados().length);
+		assertEquals(1, regional.obtenerVuelosOperativos().length);
+		assertTrue(regional.getVuelo("VLL02").isDespegado());
+	}
+
+	@Test
+	public void testEliminarVuelo() {
+		regional.addVuelo(vueloSalidaVll);
+		regional.eliminarVuelo("VLL01");
+		assertEquals(0, regional.getVuelos().length);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testEliminarVueloInexistente() {
+		regional.eliminarVuelo("NO_EXISTE");
+	}
+
+	@Test
+	public void testAsignarPasajeroYRealizarEmbarqueAutomatico() {
+		regional.addVuelo(vueloSalidaVll);
+		Viajero viajero = new Viajero("1234567Z", "Antonio", "Gil", 1);
+		regional.asignarPasajeroAVuelo("VLL01", viajero);
+		assertTrue(viajero.tieneTarjetaEmbarque());
+		regional.realizarEmbarque("VLL01");
+		assertTrue(viajero.isEmbarcado());
+	}
+
+	@Test
+	public void testRealizarEmbarqueConTarjetasExternas() {
+		regional.addVuelo(vueloSalidaVll);
+		Viajero viajero = new Viajero("1234567Z", "Antonio", "Gil", 1);
+		regional.asignarPasajeroAVuelo("VLL01", viajero);
+		TarjetaEmbarque[] tarjetas = new TarjetaEmbarque[] { regional.emitirNuevaTarjetaEmbarque() };
+		regional.realizarEmbarque("VLL01", tarjetas);
+		assertTrue(viajero.isEmbarcado());
+		assertTrue(tarjetas[0].isEmbarcado());
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testRealizarEmbarqueTarjetasCantidadDistinta() {
+		regional.addVuelo(vueloSalidaVll);
+		regional.asignarPasajeroAVuelo("VLL01", new Viajero("1234567Z", "Antonio", "Gil", 1));
+		regional.realizarEmbarque("VLL01", new TarjetaEmbarque[0]);
 	}
 
 	@Test(expected = IllegalStateException.class)
-	public void testRealizarEmbarqueConTarjetasVueloDespegado() {
-		aeropuerto.addVuelo(vuelo1);
-		vuelo1.registrarDespegue(salida);
-		aeropuerto.realizarEmbarque("ISH34", new TarjetaEmbarque[0]);
+	public void testRealizarEmbarqueEnVueloCancelado() {
+		regional.addVuelo(vueloSalidaVll);
+		regional.cancelarVuelo("VLL01");
+		regional.realizarEmbarque("VLL01");
 	}
 
-	@Test(expected = IllegalArgumentException.class)
-	public void testRealizarEmbarqueDistintoNumeroTarjetas() {
-		aeropuerto.addVuelo(vuelo1);
-		Viajero pasajero = new Viajero("1234567Z", "Antonio", "Gil Perez", 1);
-		aeropuerto.asignarPasajeroAVuelo("ISH34", pasajero);
-		aeropuerto.realizarEmbarque("ISH34", new TarjetaEmbarque[0]);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testRealizarEmbarqueConTarjetaNula() {
-		aeropuerto.addVuelo(vuelo1);
-		Viajero pasajero = new Viajero("1234567Z", "Antonio", "Gil Perez", 1);
-		aeropuerto.asignarPasajeroAVuelo("ISH34", pasajero);
-		aeropuerto.realizarEmbarque("ISH34", new TarjetaEmbarque[] { null });
+	@Test
+	public void testObtenerVuelosRetrasados() {
+		regional.addVuelo(vueloSalidaVll);
+		assertEquals(0, regional.obtenerVuelosRetrasados(salida).length);
+		assertEquals(1, regional.obtenerVuelosRetrasados(salida.plusMinutes(10)).length);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testObtenerVuelosRetrasadosHoraNula() {
-		aeropuerto.obtenerVuelosRetrasados(null);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testAddCintaNula() {
-		aeropuerto.addCinta(null);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testAddCintaRepetida() {
-		aeropuerto.addCinta(cinta1);
-		aeropuerto.addCinta(cinta1);
-	}
-
-	@Test(expected = IllegalStateException.class)
-	public void testAddCintaExcediendoCapacidad() {
-		aeropuerto.addCinta(cinta1);
-		aeropuerto.addCinta(cinta2);
-		aeropuerto.addCinta(new CintaRecogida("C3", 100.0, 10));
+		regional.obtenerVuelosRetrasados(null);
 	}
 
 	@Test
-	public void testAddCintaDescargarEquipajeYEliminar() {
-		aeropuerto.addVuelo(vuelo1);
-		aeropuerto.addVuelo(vuelo2);
-		aeropuerto.addCinta(cinta1);
-		aeropuerto.addCinta(cinta2);
-
-		assertEquals(2, aeropuerto.getCintas().length);
-
-		Viajero pasajero = new Viajero("1234567Z", "Antonio", "Gil Perez", 1);
-		Maleta maleta = new Maleta(15.0, "30x30x30");
-		pasajero.facturarMaleta(maleta);
-		aeropuerto.asignarPasajeroAVuelo("ISH34", pasajero);
-
-		aeropuerto.asignarCintaAVuelo("ISH34", cinta1);
-		aeropuerto.asignarCintaAVuelo("ISH34", cinta1);
-		aeropuerto.descargarEquipajeDeVuelo("ISH34");
-
-		assertEquals(1, aeropuerto.consultarCintasOperativas().length);
-		assertEquals(1, aeropuerto.consultarCintasConEquipajePendiente().length);
-		assertSame(cinta1, aeropuerto.getCinta("C1"));
-
-		cinta2.setOperativa(true);
-		aeropuerto.asignarCintaAVuelo("IBE123", cinta2);
-		vuelo2.cancelar();
-
-		aeropuerto.eliminarCinta("C2");
-		assertEquals(1, aeropuerto.getCintas().length);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testAsignarCintaNulaAVuelo() {
-		aeropuerto.addVuelo(vuelo1);
-		aeropuerto.asignarCintaAVuelo("ISH34", null);
-	}
-
-	@Test(expected = IllegalStateException.class)
-	public void testAsignarMismaCintaADosVuelos() {
-		aeropuerto.addVuelo(vuelo1);
-		aeropuerto.addVuelo(vuelo2);
-		aeropuerto.addCinta(cinta1);
-
-		aeropuerto.asignarCintaAVuelo("ISH34", cinta1);
-		aeropuerto.asignarCintaAVuelo("IBE123", cinta1);
-	}
-
-	@Test(expected = IllegalStateException.class)
-	public void testEliminarCintaConMaletas() {
-		aeropuerto.addCinta(cinta1);
-		cinta1.depositarMaleta(new Maleta(10.0, "30x30x20"));
-		aeropuerto.eliminarCinta("C1");
-	}
-
-	@Test(expected = IllegalStateException.class)
-	public void testEliminarCintaDeVueloActivo() {
-		aeropuerto.addVuelo(vuelo1);
-		aeropuerto.addCinta(cinta1);
-		aeropuerto.asignarCintaAVuelo("ISH34", cinta1);
-		aeropuerto.eliminarCinta("C1");
+	public void testGetCintaDevuelveCopiaProfunda() {
+		regional.addCinta(cintaConv1);
+		CintaRecogida copia = regional.getCinta("C1");
+		assertNotSame(cintaConv1, copia);
+		copia.setOperativa(false);
+		assertTrue(regional.getCinta("C1").isOperativa());
 	}
 
 	@Test
-	public void testEquals() {
-		Aeropuerto eq1 = new Aeropuerto("Otro Nombre", "VLL", "Otra Calle", coordMadrid, "España", 1, 1);
-		Aeropuerto distinto = new Aeropuerto("Barajas", "MAD", "Av. Hispanidad", coordMadrid, "España", 2, 2);
+	public void testSetCintaOperativaModificaCintaInterna() {
+		regional.addCinta(cintaConv2);
+		regional.setCintaOperativa("C2", true);
+		assertEquals(1, regional.consultarCintasOperativas().length);
+	}
 
-		assertEquals(aeropuerto, aeropuerto);
-		assertEquals(aeropuerto, eq1);
-		assertEquals(aeropuerto.hashCode(), eq1.hashCode());
-		assertNotEquals(aeropuerto, distinto);
-		assertNotEquals(aeropuerto, null);
-		assertNotEquals(aeropuerto, "VLL");
+	@Test(expected = IllegalArgumentException.class)
+	public void testAsignarCintaQueNoPerteneceAlAeropuerto() {
+		regional.addVuelo(vueloSalidaVll);
+		regional.asignarCintaAVuelo("VLL01", cintaConv1);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAsignarMismaCintaADosVuelosOperativos() {
+		regional.addVuelo(vueloSalidaVll);
+		regional.addVuelo(vueloLlegadaVll);
+		regional.addCinta(cintaConv1);
+		regional.asignarCintaAVuelo("VLL01", cintaConv1);
+		regional.asignarCintaAVuelo("VLL02", cintaConv1);
+	}
+
+	@Test
+	public void testDescargarEquipajeDeVueloYConsultarCintasPendientes() {
+		regional.addVuelo(vueloLlegadaVll);
+		regional.addCinta(cintaConv1);
+		Viajero v = new Viajero("111A", "Ana", "Gil", 1);
+		v.facturarMaleta(new MaletaEstandar("M1", 15.0, "50x40x20"));
+		regional.asignarPasajeroAVuelo("VLL02", v);
+		regional.asignarCintaAVuelo("VLL02", cintaConv1);
+		regional.descargarEquipajeDeVuelo("VLL02");
+		assertEquals(1, regional.consultarCintasConEquipajePendiente().length);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testEliminarCintaAsignadaAVueloOperativo() {
+		regional.addVuelo(vueloLlegadaVll);
+		regional.addCinta(cintaConv1);
+		regional.asignarCintaAVuelo("VLL02", cintaConv1);
+		regional.eliminarCinta("C1");
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testEliminarCintaConEquipajePendiente() {
+		regional.addCinta(cintaConv1);
+		cintaConv1.depositarMaleta(new MaletaEstandar("M1", 10.0, "40x30x20"));
+		regional.eliminarCinta("C1");
+	}
+
+	@Test
+	public void testCloneRealizaCopiaProfundaIndependiente() {
+		regional.addVuelo(vueloLlegadaVll);
+		regional.addCinta(cintaConv1);
+		regional.asignarCintaAVuelo("VLL02", cintaConv1);
+
+		Aeropuerto copia = regional.clone();
+		copia.cancelarVuelo("VLL02");
+		copia.eliminarCinta("C1");
+
+		assertNotSame(regional, copia);
+		assertTrue(regional.getVuelo("VLL02").isOperativo());
+		assertEquals(1, regional.getCintas().length);
+		assertEquals(0, copia.getCintas().length);
+	}
+
+	@Test
+	public void testEqualsMismoIataDistintaSubclaseEsFalse() {
+		Aeropuerto intMismoIata = new AeropuertoInternacional("Otro", "VLL", "Dir",
+				coordMadrid, "España", new double[] { 3800.0, 4000.0 }, 2, 2, 400.0, 2.0);
+		assertNotEquals(regional, intMismoIata);
 	}
 }

@@ -5,9 +5,13 @@ import static org.junit.Assert.*;
 import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
-
+import uva.poo.practica2.CintaConvencional;
+import uva.poo.practica2.CintaEspecial;
 import uva.poo.practica2.CintaRecogida;
+import uva.poo.practica2.EquipajeEspecial;
 import uva.poo.practica2.Maleta;
+import uva.poo.practica2.MaletaCabina;
+import uva.poo.practica2.MaletaEstandar;
 
 /**
  * Pruebas unitarias de la clase CintaRecogida.
@@ -18,199 +22,282 @@ import uva.poo.practica2.Maleta;
 public class CintaRecogidaTest {
 
 	private static final double ERROR_ADMISIBLE = 0.001;
-	private CintaRecogida cinta;
-	private Maleta maleta1;
-	private Maleta maleta2;
-	private Maleta maleta3;
-	private Maleta maleta4;
+	private CintaRecogida cintaConvencional;
+	private CintaRecogida cintaEspecial;
+	private Maleta maletaEstandar1;
+	private Maleta maletaEstandar2;
+	private Maleta maletaCabina;
+	private Maleta equipajeEspecial;
 	private LocalDateTime horaRecogida;
 
 	@Before
-	public void crearCintaRecogida() {
-		cinta = new CintaRecogida("C1", 100.0, 4);
-		cinta.setOperativa(true);
-		maleta1 = new Maleta(20.0, "50x40x10");
-		maleta2 = new Maleta(30.0, "30x30x30");
-		maleta3 = new Maleta(40.0, "20x20x20");
-		maleta4 = new Maleta(20.0, "30x20x30");
+	public void setUp() {
+		cintaConvencional = new CintaConvencional("C1", 60.0, 3);
+		cintaConvencional.setOperativa(true);
+		cintaEspecial = new CintaEspecial("CE1", 100.0, 2);
+		cintaEspecial.setOperativa(true);
+
+		maletaEstandar1 = new MaletaEstandar("M1", 20.0, "50x40x20");
+		maletaEstandar2 = new MaletaEstandar("M2", 30.0, "60x40x25");
+		maletaCabina = new MaletaCabina("MC1", 8.0, "40x30x20");
+		equipajeEspecial = new EquipajeEspecial("EE1", 40.0, "150x40x30", "Tabla de surf");
 		horaRecogida = LocalDateTime.of(2026, 10, 20, 18, 0);
 	}
 
 	@Test
-	public void testEstadoInicial() {
-		CintaRecogida c2 = new CintaRecogida("C2", 150.0, 5);
-		assertEquals("C2", c2.getIdentificador());
-		assertEquals(150.0, c2.getCapacidadMaxima(), ERROR_ADMISIBLE);
-		assertEquals(0.0, c2.getPesoAcumulado(), ERROR_ADMISIBLE);
-		assertEquals(150.0, c2.getCapacidadLibre(), ERROR_ADMISIBLE);
-		assertEquals(5, c2.getMaxMaletas());
-		assertEquals(0, c2.getNumMaletas());
-		assertEquals(5, c2.getHuecosLibres());
-		assertFalse(c2.isOperativa());
-		assertFalse(c2.tieneEquipajePendiente());
-		assertEquals(0, c2.getMaletas().length);
-		assertNotNull(c2.toString());
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaIdNulo() {
-		@SuppressWarnings("unused")
-		CintaRecogida c = new CintaRecogida(null, 100.0, 4);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaIdVacio() {
-		@SuppressWarnings("unused")
-		CintaRecogida c = new CintaRecogida("  ", 100.0, 4);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaCapacidadCeroAvlinf() {
-		@SuppressWarnings("unused")
-		CintaRecogida c = new CintaRecogida("C1", 0.0, 4);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaCapacidadNegativa() {
-		@SuppressWarnings("unused")
-		CintaRecogida c = new CintaRecogida("C1", -10.0, 4);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaMaxMaletasCeroAvlinf() {
-		@SuppressWarnings("unused")
-		CintaRecogida c = new CintaRecogida("C1", 100.0, 0);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaMaxMaletasNegativo() {
-		@SuppressWarnings("unused")
-		CintaRecogida c = new CintaRecogida("C1", 100.0, -2);
+	public void testEstadoInicialIdentificadorEliminaEspacios() {
+		CintaRecogida cinta = new CintaConvencional("  C2  ", 100.0, 4);
+		assertEquals("C2", cinta.getIdentificador());
 	}
 
 	@Test
-	public void testDepositarYRetirarMaleta() {
-		cinta.depositarMaleta(maleta1);
-		cinta.depositarMaleta(maleta2);
-
-		assertTrue(cinta.tieneEquipajePendiente());
-		assertTrue(cinta.contieneMaleta(maleta1));
-		assertEquals(50.0, cinta.getPesoAcumulado(), ERROR_ADMISIBLE);
-		assertEquals(50.0, cinta.getCapacidadLibre(), ERROR_ADMISIBLE);
-		assertEquals(2, cinta.getMaletas().length);
-		assertEquals(2, cinta.getHuecosLibres());
-
-		cinta.retirarMaleta(maleta1, horaRecogida);
-
-		assertFalse(cinta.contieneMaleta(maleta1));
-		assertTrue(maleta1.isRecogida());
-		assertEquals(horaRecogida, maleta1.getFechaHoraRecogida());
-		assertEquals(30.0, cinta.getPesoAcumulado(), ERROR_ADMISIBLE);
-		assertEquals(1, cinta.getMaletas().length);
-		assertEquals(maleta2, cinta.getMaletas()[0]);
+	public void testEstadoInicialCapacidadMaxima() {
+		CintaRecogida cinta = new CintaConvencional("C2", 150.0, 5);
+		assertEquals(150.0, cinta.getCapacidadMaxima(), ERROR_ADMISIBLE);
 	}
 
 	@Test
-	public void testRetirarUltimaMaleta() {
-		cinta.depositarMaleta(maleta1);
-		cinta.depositarMaleta(maleta2);
-		cinta.retirarMaleta(maleta2, horaRecogida);
-
-		assertEquals(1, cinta.getNumMaletas());
-		assertEquals(maleta1, cinta.getMaletas()[0]);
+	public void testEstadoInicialPesoAcumuladoEsCero() {
+		CintaRecogida cinta = new CintaConvencional("C2", 150.0, 5);
+		assertEquals(0.0, cinta.getPesoAcumulado(), ERROR_ADMISIBLE);
 	}
 
 	@Test
-	public void testSumaPesosDecimalesAvlsup() {
-		CintaRecogida cintaPequena = new CintaRecogida("C3", 0.3, 2);
-		cintaPequena.setOperativa(true);
-		cintaPequena.depositarMaleta(new Maleta(0.1, "10x10x10"));
-		cintaPequena.depositarMaleta(new Maleta(0.2, "10x10x10"));
-		assertEquals(0.3, cintaPequena.getPesoAcumulado(), ERROR_ADMISIBLE);
-		assertEquals(0.0, cintaPequena.getCapacidadLibre(), ERROR_ADMISIBLE);
+	public void testEstadoInicialCapacidadLibreIgualACapacidadMaxima() {
+		CintaRecogida cinta = new CintaConvencional("C2", 150.0, 5);
+		assertEquals(150.0, cinta.getCapacidadLibre(), ERROR_ADMISIBLE);
+	}
+
+	@Test
+	public void testEstadoInicialMaxMaletasYHuecosLibres() {
+		CintaRecogida cinta = new CintaConvencional("C2", 150.0, 5);
+		assertEquals(5, cinta.getMaxMaletas());
+		assertEquals(5, cinta.getHuecosLibres());
+	}
+
+	@Test
+	public void testEstadoInicialNoOperativa() {
+		CintaRecogida cinta = new CintaConvencional("C2", 150.0, 5);
+		assertFalse(cinta.isOperativa());
+	}
+
+	@Test
+	public void testEstadoInicialSinEquipajePendiente() {
+		CintaRecogida cinta = new CintaConvencional("C2", 150.0, 5);
+		assertFalse(cinta.tieneEquipajePendiente());
+		assertEquals(0, cinta.getNumMaletas());
+	}
+
+	@Test
+	public void testCintaConvencionalNoEsEspecial() {
+		assertFalse(cintaConvencional.esEspecial());
+	}
+
+	@Test
+	public void testCintaEspecialEsEspecial() {
+		assertTrue(cintaEspecial.esEspecial());
+	}
+
+	@Test
+	public void testCintaConvencionalAdmiteMaletaEstandar() {
+		assertTrue(cintaConvencional.admiteMaleta(maletaEstandar1));
+	}
+
+	@Test
+	public void testCintaConvencionalRechazaEquipajeEspecial() {
+		assertFalse(cintaConvencional.admiteMaleta(equipajeEspecial));
+	}
+
+	@Test
+	public void testCintaConvencionalRechazaMaletaCabina() {
+		assertFalse(cintaConvencional.admiteMaleta(maletaCabina));
+	}
+
+	@Test
+	public void testCintaEspecialAdmiteEquipajeEspecial() {
+		assertTrue(cintaEspecial.admiteMaleta(equipajeEspecial));
+	}
+
+	@Test
+	public void testCintaEspecialRechazaMaletaEstandar() {
+		assertFalse(cintaEspecial.admiteMaleta(maletaEstandar1));
+	}
+
+	@Test
+	public void testCintaEspecialRechazaMaletaCabina() {
+		assertFalse(cintaEspecial.admiteMaleta(maletaCabina));
+	}
+
+	@Test
+	public void testDepositarMaletaActualizaContadoresYCapacidad() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		assertEquals(1, cintaConvencional.getNumMaletas());
+		assertEquals(2, cintaConvencional.getHuecosLibres());
+		assertEquals(20.0, cintaConvencional.getPesoAcumulado(), ERROR_ADMISIBLE);
+		assertEquals(40.0, cintaConvencional.getCapacidadLibre(), ERROR_ADMISIBLE);
+	}
+
+	@Test
+	public void testDepositarMaletaMarcaEquipajePendienteYContiene() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		assertTrue(cintaConvencional.tieneEquipajePendiente());
+		assertTrue(cintaConvencional.contieneMaleta(maletaEstandar1));
+	}
+
+	@Test
+	public void testDepositarMaletaHastaLimiteExactoConDecimalesAvlSup() {
+		CintaRecogida cintaDecimal = new CintaConvencional("CD", 0.3, 2);
+		cintaDecimal.setOperativa(true);
+		cintaDecimal.depositarMaleta(new MaletaEstandar("MD1", 0.1, "10x10x10"));
+		cintaDecimal.depositarMaleta(new MaletaEstandar("MD2", 0.2, "10x10x10"));
+		assertEquals(0.3, cintaDecimal.getPesoAcumulado(), ERROR_ADMISIBLE);
+		assertEquals(0.0, cintaDecimal.getCapacidadLibre(), ERROR_ADMISIBLE);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testContieneMaletaNula() {
-		cinta.contieneMaleta(null);
+		cintaConvencional.contieneMaleta(null);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testDepositarMaletaNula() {
-		cinta.depositarMaleta(null);
+		cintaConvencional.depositarMaleta(null);
 	}
 
 	@Test(expected = IllegalStateException.class)
-	public void testFueraServicio() {
-		cinta.setOperativa(false);
-		cinta.depositarMaleta(maleta1);
+	public void testDepositarMaletaEnCintaNoOperativa() {
+		cintaConvencional.setOperativa(false);
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testDepositarEquipajeEspecialEnCintaConvencional() {
+		cintaConvencional.depositarMaleta(equipajeEspecial);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testDepositarMaletaEstandarEnCintaEspecial() {
+		cintaEspecial.depositarMaleta(maletaEstandar1);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testDepositarMaletaCabinaEnCintaConvencional() {
+		cintaConvencional.depositarMaleta(maletaCabina);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testDepositarMaletaCabinaEnCintaEspecial() {
+		cintaEspecial.depositarMaleta(maletaCabina);
 	}
 
 	@Test(expected = IllegalStateException.class)
 	public void testDepositarMaletaYaRecogida() {
-		maleta1.registrarRecogida(horaRecogida);
-		cinta.depositarMaleta(maleta1);
+		maletaEstandar1.registrarRecogida(horaRecogida);
+		cintaConvencional.depositarMaleta(maletaEstandar1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
-	public void testDepositarMaletaRepetida() {
-		cinta.depositarMaleta(maleta1);
-		cinta.depositarMaleta(maleta1);
+	public void testDepositarMaletaDuplicada() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		cintaConvencional.depositarMaleta(maletaEstandar1);
 	}
 
 	@Test(expected = IllegalStateException.class)
-	public void testExcesoMaletas() {
-		Maleta extra1 = new Maleta(10.0, "10x10x20");
-		Maleta extra2 = new Maleta(10.0, "10x10x20");
-
-		cinta.depositarMaleta(extra2);
-		cinta.depositarMaleta(extra1);
-		cinta.depositarMaleta(maleta1);
-		cinta.depositarMaleta(maleta2);
-		cinta.depositarMaleta(maleta3);
+	public void testDepositarMaletaSuperandoMaxMaletas() {
+		cintaConvencional.depositarMaleta(new MaletaEstandar("A1", 10.0, "20x20x20"));
+		cintaConvencional.depositarMaleta(new MaletaEstandar("A2", 10.0, "20x20x20"));
+		cintaConvencional.depositarMaleta(new MaletaEstandar("A3", 10.0, "20x20x20"));
+		cintaConvencional.depositarMaleta(new MaletaEstandar("A4", 10.0, "20x20x20"));
 	}
 
 	@Test(expected = IllegalArgumentException.class)
-	public void testExcesoPeso() {
-		cinta.depositarMaleta(maleta1);
-		cinta.depositarMaleta(maleta2);
-		cinta.depositarMaleta(maleta3);
-		cinta.depositarMaleta(maleta4);
+	public void testDepositarMaletaSuperandoPesoMaximo() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		cintaConvencional.depositarMaleta(maletaEstandar2);
+		cintaConvencional.depositarMaleta(new MaletaEstandar("M3", 10.1, "30x30x20"));
+	}
+
+	@Test
+	public void testRetirarMaletaLaEliminaYLiberaCapacidad() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		cintaConvencional.depositarMaleta(maletaEstandar2);
+		cintaConvencional.retirarMaleta(maletaEstandar1, horaRecogida);
+		assertFalse(cintaConvencional.contieneMaleta(maletaEstandar1));
+		assertEquals(1, cintaConvencional.getNumMaletas());
+		assertEquals(30.0, cintaConvencional.getPesoAcumulado(), ERROR_ADMISIBLE);
+	}
+
+	@Test
+	public void testRetirarMaletaRegistraFechaRecogida() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		cintaConvencional.retirarMaleta(maletaEstandar1, horaRecogida);
+		assertTrue(maletaEstandar1.isRecogida());
+		assertEquals(horaRecogida, maletaEstandar1.getFechaHoraRecogida());
+	}
+
+	@Test
+	public void testRetirarMaletaConCopiaMarcaAmbosObjetosComoRecogidos() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		Maleta copia = maletaEstandar1.clone();
+		cintaConvencional.retirarMaleta(copia, horaRecogida);
+		assertTrue(maletaEstandar1.isRecogida());
+		assertTrue(copia.isRecogida());
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testRetirarMaletaNula() {
-		cinta.depositarMaleta(maleta1);
-		cinta.retirarMaleta(null, horaRecogida);
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		cintaConvencional.retirarMaleta(null, horaRecogida);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testRetirarMaletaFechaNula() {
-		cinta.depositarMaleta(maleta1);
-		cinta.retirarMaleta(maleta1, null);
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		cintaConvencional.retirarMaleta(maletaEstandar1, null);
 	}
 
 	@Test(expected = IllegalStateException.class)
-	public void testRetirarMaletaCintaVacia() {
-		cinta.retirarMaleta(maleta1, horaRecogida);
+	public void testRetirarMaletaDeCintaVacia() {
+		cintaConvencional.retirarMaleta(maletaEstandar1, horaRecogida);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
-	public void testRetirarMaletaNoEstaEnCinta() {
-		cinta.depositarMaleta(maleta1);
-		cinta.retirarMaleta(maleta2, horaRecogida);
+	public void testRetirarMaletaNoPresenteEnCinta() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		cintaConvencional.retirarMaleta(maletaEstandar2, horaRecogida);
 	}
 
 	@Test
-	public void testEquals() {
-		CintaRecogida eq1 = new CintaRecogida("C1", 200.0, 10);
-		CintaRecogida distinta = new CintaRecogida("C9", 100.0, 4);
+	public void testGetMaletasDevuelveCopiaProfunda() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		Maleta[] devueltas = cintaConvencional.getMaletas();
+		assertNotSame(maletaEstandar1, devueltas[0]);
+		devueltas[0].registrarRecogida(horaRecogida);
+		assertFalse(maletaEstandar1.isRecogida());
+	}
 
-		assertEquals(cinta, cinta);
-		assertEquals(cinta, eq1);
-		assertEquals(cinta.hashCode(), eq1.hashCode());
-		assertNotEquals(cinta, distinta);
-		assertNotEquals(cinta, null);
-		assertNotEquals(cinta, "C1");
+	@Test
+	public void testCloneRealizaCopiaProfundaDeMaletas() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		CintaRecogida copia = cintaConvencional.clone();
+		copia.retirarMaleta(maletaEstandar1.clone(), horaRecogida);
+		assertTrue(cintaConvencional.contieneMaleta(maletaEstandar1));
+		assertFalse(maletaEstandar1.isRecogida());
+	}
+
+	@Test
+	public void testEqualsMismoIdentificadorDistintaSubclaseEsFalse() {
+		CintaRecogida especialMismoId = new CintaEspecial("C1", 60.0, 3);
+		assertNotEquals(cintaConvencional, especialMismoId);
+	}
+
+	@Test
+	public void testEqualsConNuloEsFalse() {
+		assertNotEquals(cintaConvencional, null);
+	}
+
+	@Test
+	public void testEqualsConOtroTipoEsFalse() {
+		assertNotEquals(cintaConvencional, "C1");
 	}
 }

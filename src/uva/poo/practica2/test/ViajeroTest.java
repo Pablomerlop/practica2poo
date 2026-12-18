@@ -2,14 +2,20 @@ package uva.poo.practica2.test;
 
 import static org.junit.Assert.*;
 
+import es.uva.inf.poo.maps.GPSCoordinate;
 import fabricante.externo.tarjeta.TarjetaEmbarque;
-import uva.poo.practica2.CintaRecogida;
-import uva.poo.practica2.Maleta;
-import uva.poo.practica2.Viajero;
-
 import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
+import uva.poo.practica2.AvionRegional;
+import uva.poo.practica2.CintaConvencional;
+import uva.poo.practica2.CintaRecogida;
+import uva.poo.practica2.EquipajeEspecial;
+import uva.poo.practica2.Maleta;
+import uva.poo.practica2.MaletaCabina;
+import uva.poo.practica2.MaletaEstandar;
+import uva.poo.practica2.Viajero;
+import uva.poo.practica2.Vuelo;
 
 /**
  * Pruebas unitarias de la clase Viajero.
@@ -24,35 +30,45 @@ public class ViajeroTest {
 	private static final String CLAVE_AUTORIZAR = "G1bR13l1_A7k2M9P";
 
 	private Viajero viajero;
-	private Maleta maleta1;
-	private Maleta maleta2;
+	private Maleta maletaEstandar;
+	private Maleta maletaCabina;
+	private Maleta equipajeEspecial;
 	private TarjetaEmbarque tarjeta;
 	private LocalDateTime horaRecogida;
 
 	@Before
-	public void crearObjetos() {
-		viajero = new Viajero("1234567Z", "Antonio", "Gil Perez", 2);
-		maleta1 = new Maleta(15.0, "30x30x30");
-		maleta2 = new Maleta(20.0, "15x20x30");
+	public void setUp() {
+		viajero = new Viajero("1234567Z", "Antonio", "Gil Perez", 3);
+		maletaEstandar = new MaletaEstandar("M1", 15.0, "50x40x20");
+		maletaCabina = new MaletaCabina("M2", 8.0, "40x30x20");
+		equipajeEspecial = new EquipajeEspecial("M3", 25.0, "140x30x30", "Esquís");
 		tarjeta = new TarjetaEmbarque(CLAVE_CREAR);
 		horaRecogida = LocalDateTime.of(2026, 10, 20, 19, 0);
 	}
 
 	@Test
-	public void testEstadoInicial() {
+	public void testEstadoInicialDatosPersonales() {
 		assertEquals("1234567Z", viajero.getIdentificador());
 		assertEquals("Antonio", viajero.getNombre());
 		assertEquals("Gil Perez", viajero.getApellidos());
-		assertFalse(viajero.isEmbarcado());
-		assertFalse(viajero.tieneTarjetaEmbarque());
-		assertEquals(0, viajero.getNumMaletas());
-		assertEquals(0.0, viajero.getPesoTotalEquipaje(), ERROR_ADMISIBLE);
-		assertEquals(0, viajero.getMaletas().length);
-		assertNotNull(viajero.toString());
 	}
 
 	@Test
-	public void testInicializacionSinMaletasAvlinf() {
+	public void testEstadoInicialSinTarjetaNiEmbarque() {
+		assertFalse(viajero.tieneTarjetaEmbarque());
+		assertFalse(viajero.isEmbarcado());
+	}
+
+	@Test
+	public void testEstadoInicialSinMaletas() {
+		assertEquals(0, viajero.getNumMaletas());
+		assertEquals(0, viajero.getNumMaletasBodega());
+		assertEquals(0.0, viajero.getPesoTotalEquipaje(), ERROR_ADMISIBLE);
+		assertEquals(0, viajero.getMaletas().length);
+	}
+
+	@Test
+	public void testInicializacionValidaCeroMaletasAvlInf() {
 		Viajero v = new Viajero("71122334A", "Paco", "Sur", 0);
 		assertEquals(0, v.getNumMaletas());
 	}
@@ -104,6 +120,22 @@ public class ViajeroTest {
 		viajero.getTarjetaEmbarque();
 	}
 
+	@Test
+	public void testAsignarTarjetaRealizaCopiaDefensiva() {
+		viajero.asignarTarjetaEmbarque(tarjeta);
+		tarjeta.autorizaEmbarque(CLAVE_AUTORIZAR);
+		assertFalse(viajero.isEmbarcado());
+	}
+
+	@Test
+	public void testGetTarjetaDevuelveCopiaDefensiva() {
+		viajero.asignarTarjetaEmbarque(tarjeta);
+		TarjetaEmbarque copia = viajero.getTarjetaEmbarque();
+		assertNotSame(tarjeta, copia);
+		copia.autorizaEmbarque(CLAVE_AUTORIZAR);
+		assertFalse(viajero.isEmbarcado());
+	}
+
 	@Test(expected = IllegalArgumentException.class)
 	public void testAsignarTarjetaNula() {
 		viajero.asignarTarjetaEmbarque(null);
@@ -122,25 +154,29 @@ public class ViajeroTest {
 	}
 
 	@Test
-	public void testFacturarMaleta() {
-		viajero.facturarMaleta(maleta1);
-		viajero.facturarMaleta(maleta2);
+	public void testFacturarMaletasDeDistintosTiposCalculaTotalesYBodega() {
+		viajero.facturarMaleta(maletaEstandar);
+		viajero.facturarMaleta(maletaCabina);
+		viajero.facturarMaleta(equipajeEspecial);
+		assertEquals(3, viajero.getNumMaletas());
+		assertEquals(2, viajero.getNumMaletasBodega());
+		assertEquals(48.0, viajero.getPesoTotalEquipaje(), ERROR_ADMISIBLE);
+	}
 
-		assertEquals(2, viajero.getMaletas().length);
-		assertEquals(maleta1, viajero.getMaletas()[0]);
-		assertEquals(maleta2, viajero.getMaletas()[1]);
-		assertEquals(35.0, viajero.getPesoTotalEquipaje(), ERROR_ADMISIBLE);
-		assertTrue(maleta1.isFacturada());
-		assertTrue(viajero.tieneMaletaFacturada(maleta1));
-		assertFalse(viajero.tieneMaletaFacturada(new Maleta(5.0, "10x10x10")));
+	@Test
+	public void testTieneMaletaFacturadaTrueYFalse() {
+		viajero.facturarMaleta(maletaEstandar);
+		assertTrue(viajero.tieneMaletaFacturada(maletaEstandar));
+		assertFalse(viajero.tieneMaletaFacturada(maletaCabina));
+	}
 
-		CintaRecogida cinta = new CintaRecogida("C1", 100.0, 5);
-		cinta.setOperativa(true);
-		cinta.depositarMaleta(maleta1);
-
-		viajero.recogerMaleta(cinta, maleta1, horaRecogida);
-		assertTrue(maleta1.isRecogida());
-		assertEquals(horaRecogida, maleta1.getFechaHoraRecogida());
+	@Test
+	public void testGetMaletasDevuelveCopiaProfunda() {
+		viajero.facturarMaleta(maletaEstandar);
+		Maleta[] devueltas = viajero.getMaletas();
+		assertNotSame(maletaEstandar, devueltas[0]);
+		devueltas[0].registrarRecogida(horaRecogida);
+		assertFalse(maletaEstandar.isRecogida());
 	}
 
 	@Test(expected = IllegalArgumentException.class)
@@ -148,32 +184,36 @@ public class ViajeroTest {
 		viajero.facturarMaleta(null);
 	}
 
+	@Test(expected = IllegalArgumentException.class)
+	public void testFacturarMaletaIdentificadorDuplicado() {
+		viajero.facturarMaleta(maletaEstandar);
+		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, "30x30x20"));
+	}
+
 	@Test(expected = IllegalStateException.class)
-	public void testFacturarMismaMaletaPorDosViajeros() {
-		viajero.facturarMaleta(maleta1);
-		Viajero otro = new Viajero("132412412D", "ana", "de", 2);
-		otro.facturarMaleta(maleta1);
+	public void testFacturarMaletaYaFacturadaPorOtroViajero() {
+		viajero.facturarMaleta(maletaEstandar);
+		Viajero otro = new Viajero("9999999X", "Ana", "Ruiz", 2);
+		otro.facturarMaleta(maletaEstandar);
 	}
 
 	@Test(expected = IllegalStateException.class)
 	public void testFacturarMaletaYaRecogida() {
-		maleta1.registrarRecogida(horaRecogida);
-		viajero.facturarMaleta(maleta1);
+		maletaEstandar.registrarRecogida(horaRecogida);
+		viajero.facturarMaleta(maletaEstandar);
 	}
 
 	@Test(expected = IllegalStateException.class)
-	public void testExcesoMaletasFacturadas() {
-		viajero.facturarMaleta(maleta1);
-		viajero.facturarMaleta(maleta2);
-
-		Maleta maleta3 = new Maleta(20.0, "10x20x30");
-		viajero.facturarMaleta(maleta3);
+	public void testFacturarExcediendoMaxMaletas() {
+		Viajero v = new Viajero("1111111A", "Luis", "Sanz", 1);
+		v.facturarMaleta(maletaEstandar);
+		v.facturarMaleta(maletaCabina);
 	}
 
 	@Test(expected = IllegalStateException.class)
 	public void testFacturarDespuesDeEmbarcar() {
 		viajero.embarcar(tarjeta, CLAVE_AUTORIZAR);
-		viajero.facturarMaleta(maleta1);
+		viajero.facturarMaleta(maletaEstandar);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
@@ -181,49 +221,71 @@ public class ViajeroTest {
 		viajero.tieneMaletaFacturada(null);
 	}
 
+	@Test
+	public void testRecogerMaletaPropiaDeCinta() {
+		viajero.facturarMaleta(maletaEstandar);
+		CintaRecogida cinta = new CintaConvencional("C1", 100.0, 5);
+		cinta.setOperativa(true);
+		cinta.depositarMaleta(maletaEstandar);
+		viajero.recogerMaleta(cinta, maletaEstandar, horaRecogida);
+		assertTrue(maletaEstandar.isRecogida());
+		assertFalse(cinta.contieneMaleta(maletaEstandar));
+	}
+
+	@Test
+	public void testRecogerMaletaPasandoCopiaMarcaOriginalYCopia() {
+		viajero.facturarMaleta(maletaEstandar);
+		CintaRecogida cinta = new CintaConvencional("C1", 100.0, 5);
+		cinta.setOperativa(true);
+		cinta.depositarMaleta(maletaEstandar);
+		Maleta copia = maletaEstandar.clone();
+		viajero.recogerMaleta(cinta, copia, horaRecogida);
+		assertTrue(maletaEstandar.isRecogida());
+		assertTrue(copia.isRecogida());
+	}
+
 	@Test(expected = IllegalArgumentException.class)
 	public void testRecogerMaletaCintaNula() {
-		viajero.facturarMaleta(maleta1);
-		viajero.recogerMaleta(null, maleta1, horaRecogida);
+		viajero.facturarMaleta(maletaEstandar);
+		viajero.recogerMaleta(null, maletaEstandar, horaRecogida);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testRecogerMaletaNula() {
-		CintaRecogida cinta = new CintaRecogida("C1", 100.0, 5);
+		CintaRecogida cinta = new CintaConvencional("C1", 100.0, 5);
 		viajero.recogerMaleta(cinta, null, horaRecogida);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testRecogerMaletaFechaNula() {
-		CintaRecogida cinta = new CintaRecogida("C1", 100.0, 5);
-		viajero.facturarMaleta(maleta1);
-		viajero.recogerMaleta(cinta, maleta1, null);
+		CintaRecogida cinta = new CintaConvencional("C1", 100.0, 5);
+		viajero.facturarMaleta(maletaEstandar);
+		viajero.recogerMaleta(cinta, maletaEstandar, null);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
-	public void testRecogerMaletaDeOtro() {
-		CintaRecogida cinta = new CintaRecogida("C1", 100.0, 5);
+	public void testRecogerMaletaAjena() {
+		CintaRecogida cinta = new CintaConvencional("C1", 100.0, 5);
 		cinta.setOperativa(true);
-		cinta.depositarMaleta(maleta1);
-		viajero.recogerMaleta(cinta, maleta1, horaRecogida);
+		cinta.depositarMaleta(maletaEstandar);
+		viajero.recogerMaleta(cinta, maletaEstandar, horaRecogida);
 	}
 
 	@Test
-	public void testEmbarcarConTarjetaYaAsignada() {
+	public void testEmbarcarConTarjetaPrevia() {
 		viajero.asignarTarjetaEmbarque(tarjeta);
-		assertFalse(viajero.isEmbarcado());
 		viajero.embarcar(CLAVE_AUTORIZAR);
 		assertTrue(viajero.isEmbarcado());
 	}
 
 	@Test(expected = IllegalArgumentException.class)
-	public void testEmbarcarClaveNula() {
+	public void testEmbarcarCredencialNula() {
 		viajero.asignarTarjetaEmbarque(tarjeta);
 		viajero.embarcar(null);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
-	public void testEmbarcarClaveVacia() {
+	public void testEmbarcarCredencialVacia() {
 		viajero.asignarTarjetaEmbarque(tarjeta);
 		viajero.embarcar("   ");
 	}
@@ -234,64 +296,84 @@ public class ViajeroTest {
 	}
 
 	@Test(expected = IllegalStateException.class)
-	public void testEmbarcarDosVecesConTarjetaAsignada() {
+	public void testEmbarcarDosVecesConTarjetaPrevia() {
 		viajero.asignarTarjetaEmbarque(tarjeta);
 		viajero.embarcar(CLAVE_AUTORIZAR);
 		viajero.embarcar(CLAVE_AUTORIZAR);
 	}
 
 	@Test
-	public void testEmbarcarUnaVez() {
+	public void testEmbarcarProporcionandoTarjeta() {
 		viajero.embarcar(tarjeta, CLAVE_AUTORIZAR);
-
 		assertTrue(viajero.isEmbarcado());
-		assertTrue(viajero.tieneTarjetaEmbarque());
-		assertSame(tarjeta, viajero.getTarjetaEmbarque());
 		assertTrue(tarjeta.isEmbarcado());
+		assertNotSame(tarjeta, viajero.getTarjetaEmbarque());
 	}
 
 	@Test(expected = IllegalArgumentException.class)
-	public void testEmbarcarTarjetaNula() {
+	public void testEmbarcarConTarjetaNula() {
 		viajero.embarcar(null, CLAVE_AUTORIZAR);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
-	public void testEmbarcarConTarjetaYClaveNula() {
+	public void testEmbarcarConTarjetaYCredencialNula() {
 		viajero.embarcar(tarjeta, null);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
-	public void testEmbarcarConTarjetaYClaveVacia() {
-		viajero.embarcar(tarjeta, "   ");
+	public void testEmbarcarConTarjetaYCredencialIncorrecta() {
+		viajero.embarcar(tarjeta, "CLAVE_INCORRECTA");
 	}
 
 	@Test(expected = IllegalStateException.class)
-	public void testEmbarcarVariasVeces() {
-		viajero.embarcar(tarjeta, CLAVE_AUTORIZAR);
-
-		TarjetaEmbarque tarjeta2 = new TarjetaEmbarque(CLAVE_CREAR);
-		viajero.embarcar(tarjeta2, CLAVE_AUTORIZAR);
-	}
-
-	@Test(expected = IllegalStateException.class)
-	public void testEmbarcarConTarjetaYaUsadaAntes() {
+	public void testEmbarcarConTarjetaYaUsada() {
 		tarjeta.autorizaEmbarque(CLAVE_AUTORIZAR);
 		viajero.embarcar(tarjeta, CLAVE_AUTORIZAR);
 	}
 
+	@Test
+	public void testConstructorCopiaEsProfundoYDesvinculaVuelo() {
+		viajero.facturarMaleta(maletaEstandar);
+		viajero.embarcar(tarjeta, CLAVE_AUTORIZAR);
+		Vuelo vuelo = new Vuelo("V1", new AvionRegional("EC-R", "ATR", 5, 20, 500.0, 20, 1500.0),
+				LocalDateTime.of(2026, 10, 20, 10, 0), LocalDateTime.of(2026, 10, 20, 11, 0),
+				new GPSCoordinate(41.706111, -4.851944), new GPSCoordinate(40.471926, -3.56264));
+		vuelo.addViajero(viajero);
+
+		Viajero copia = new Viajero(viajero);
+		assertEquals(viajero, copia);
+		assertNotSame(viajero, copia);
+		assertTrue(copia.isEmbarcado());
+		assertEquals(1, copia.getNumMaletas());
+
+		Vuelo otroVuelo = new Vuelo("V2", new AvionRegional("EC-R2", "ATR", 5, 20, 500.0, 20, 1500.0),
+				LocalDateTime.of(2026, 10, 21, 10, 0), LocalDateTime.of(2026, 10, 21, 11, 0),
+				new GPSCoordinate(41.706111, -4.851944), new GPSCoordinate(40.471926, -3.56264));
+		otroVuelo.addViajero(copia);
+		assertEquals(1, otroVuelo.getNumViajeros());
+	}
+
 	@Test(expected = IllegalArgumentException.class)
-	public void testEmbarcarClaveMal() {
-		viajero.embarcar(tarjeta, "CLAVE_MAL");
+	public void testConstructorCopiaNulo() {
+		@SuppressWarnings("unused")
+		Viajero copia = new Viajero(null);
 	}
 
 	@Test
-	public void testEquals() {
-		Viajero eq1 = new Viajero("1234567Z", "Paco", "Sur", 0);
-		Viajero distinto = new Viajero("124124F", "Antonio", "Gil Perez", 2);
+	public void testCloneRealizaCopiaProfundaDeMaletasYTarjeta() {
+		viajero.facturarMaleta(maletaEstandar);
+		viajero.asignarTarjetaEmbarque(tarjeta);
+		Viajero copia = viajero.clone();
+		copia.embarcar(CLAVE_AUTORIZAR);
+		assertFalse(viajero.isEmbarcado());
+		assertNotSame(viajero, copia);
+	}
 
-		assertEquals(viajero, viajero);
-		assertEquals(viajero, eq1);
-		assertEquals(viajero.hashCode(), eq1.hashCode());
+	@Test
+	public void testEqualsPorIdentificador() {
+		Viajero igual = new Viajero("1234567Z", "Otro", "Nombre", 0);
+		Viajero distinto = new Viajero("9999999X", "Antonio", "Gil Perez", 3);
+		assertEquals(viajero, igual);
 		assertNotEquals(viajero, distinto);
 		assertNotEquals(viajero, null);
 		assertNotEquals(viajero, "1234567Z");

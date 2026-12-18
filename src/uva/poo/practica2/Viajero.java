@@ -1,7 +1,8 @@
-package uva.poo.practica1;
+package uva.poo.practica2;
 
-import java.time.LocalDateTime;
 import fabricante.externo.tarjeta.TarjetaEmbarque;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 /**
  * Implementación de un tipo de dato que representa un pasajero con sus maletas y estado de embarque.
@@ -9,12 +10,15 @@ import fabricante.externo.tarjeta.TarjetaEmbarque;
  * @author pablmer
  * @author seraran
  */
-public class Viajero implements Identificable {
+public class Viajero implements Identificable, Cloneable {
+	private static final String CREDENCIAL_CREAR_TARJETA = "J1M6Nv65_B1R8T3X";
+	private static final String CREDENCIAL_AUTORIZAR_EMBARQUE = "G1bR13l1_A7k2M9P";
+
 	private String identificador;
 	private String nombre;
 	private String apellidos;
-	private Maleta[] maletas;
-	private int numMaletas;
+	private int maxMaletas;
+	private ArrayList<Maleta> maletas;
 	private TarjetaEmbarque tarjetaEmbarque;
 	private Vuelo vueloAsignado;
 
@@ -44,10 +48,49 @@ public class Viajero implements Identificable {
 		this.identificador = identificador.trim();
 		this.nombre = nombre.trim();
 		this.apellidos = apellidos.trim();
-		this.maletas = new Maleta[maxMaletas];
-		this.numMaletas = 0;
+		this.maxMaletas = maxMaletas;
+		this.maletas = new ArrayList<Maleta>();
 		this.tarjetaEmbarque = null;
 		this.vueloAsignado = null;
+	}
+
+	/**
+	 * Constructor copia que inicializa un viajero con copia profunda de sus maletas y tarjeta de embarque.
+	 * El viajero copiado no queda vinculado al vuelo del viajero original.
+	 * 
+	 * @param otro viajero a copiar
+	 * @throws IllegalArgumentException cuando otro == null
+	 */
+	public Viajero(Viajero otro) {
+		if (otro == null) {
+			throw new IllegalArgumentException("El viajero a copiar no puede ser null.");
+		}
+		this.identificador = otro.identificador;
+		this.nombre = otro.nombre;
+		this.apellidos = otro.apellidos;
+		this.maxMaletas = otro.maxMaletas;
+		this.maletas = clonarListaMaletas(otro.maletas);
+		this.tarjetaEmbarque = clonarTarjetaEmbarque(otro.tarjetaEmbarque);
+		this.vueloAsignado = null;
+	}
+
+	private ArrayList<Maleta> clonarListaMaletas(ArrayList<Maleta> originales) {
+		ArrayList<Maleta> copia = new ArrayList<Maleta>();
+		for (int i = 0; i < originales.size(); i++) {
+			copia.add(originales.get(i).clone());
+		}
+		return copia;
+	}
+
+	private static TarjetaEmbarque clonarTarjetaEmbarque(TarjetaEmbarque original) {
+		if (original == null) {
+			return null;
+		}
+		TarjetaEmbarque copia = new TarjetaEmbarque(CREDENCIAL_CREAR_TARJETA);
+		if (original.isEmbarcado()) {
+			copia.autorizaEmbarque(CREDENCIAL_AUTORIZAR_EMBARQUE);
+		}
+		return copia;
 	}
 
 	@Override
@@ -94,14 +137,14 @@ public class Viajero implements Identificable {
 	/**
 	 * Consulta la tarjeta de embarque del viajero.
 	 * 
-	 * @return tarjeta de embarque asociada
+	 * @return copia independiente de la tarjeta de embarque asociada
 	 * @throws IllegalStateException cuando el viajero no tiene tarjeta de embarque asignada
 	 */
 	public TarjetaEmbarque getTarjetaEmbarque() {
 		if (!tieneTarjetaEmbarque()) {
 			throw new IllegalStateException("El viajero no tiene tarjeta de embarque asignada.");
 		}
-		return this.tarjetaEmbarque;
+		return clonarTarjetaEmbarque(this.tarjetaEmbarque);
 	}
 
 	/**
@@ -121,32 +164,31 @@ public class Viajero implements Identificable {
 		if (isEmbarcado()) {
 			throw new IllegalStateException("El viajero ya ha embarcado.");
 		}
-		this.tarjetaEmbarque = tarjeta;
+		this.tarjetaEmbarque = clonarTarjetaEmbarque(tarjeta);
 	}
 
-	/**
-	 * Consulta el vuelo al que está asignado el viajero.
-	 * 
-	 * @return vuelo asignado o null si no tiene vuelo
-	 */
 	Vuelo getVueloAsignado() {
 		return this.vueloAsignado;
 	}
 
-	/**
-	 * Establece el vuelo asignado al viajero.
-	 * 
-	 * @param vuelo vuelo al que se asigna el viajero
-	 */
 	void setVueloAsignado(Vuelo vuelo) {
 		this.vueloAsignado = vuelo;
+	}
+
+	private Maleta buscarMaleta(String idMaleta) {
+		for (int i = 0; i < this.maletas.size(); i++) {
+			if (this.maletas.get(i).getIdentificador().equals(idMaleta)) {
+				return this.maletas.get(i);
+			}
+		}
+		return null;
 	}
 
 	/**
 	 * Factura una maleta asociándola al viajero y verificando la capacidad del vuelo si ya tiene uno asignado.
 	 * 
 	 * @param maleta maleta a facturar
-	 * @throws IllegalArgumentException cuando maleta == null
+	 * @throws IllegalArgumentException cuando maleta == null o el viajero ya tiene una maleta con igual identificador
 	 * @throws IllegalStateException cuando el viajero ya ha embarcado, ha alcanzado su límite de maletas,
 	 * la maleta ya fue facturada o recogida, o supera la capacidad del avión del vuelo asignado
 	 */
@@ -160,15 +202,21 @@ public class Viajero implements Identificable {
 		if (maleta.isFacturada() || maleta.isRecogida()) {
 			throw new IllegalStateException("La maleta ya ha sido facturada o recogida previamente.");
 		}
-		if (this.numMaletas >= this.maletas.length) {
+		if (buscarMaleta(maleta.getIdentificador()) != null) {
+			throw new IllegalArgumentException("El viajero ya tiene una maleta con ese identificador.");
+		}
+		if (this.maletas.size() >= this.maxMaletas) {
 			throw new IllegalStateException("Ha sido alcanzado el límite de maletas facturadas.");
 		}
 		if (this.vueloAsignado != null) {
-			this.vueloAsignado.validarCapacidadEquipajeExtra(1, maleta.getPeso());
+			int bultosBodegaExtra = 0;
+			if (maleta.vaABodega()) {
+				bultosBodegaExtra = 1;
+			}
+			this.vueloAsignado.validarCapacidadEquipajeExtra(bultosBodegaExtra, maleta.getPeso());
 		}
 		maleta.marcarFacturada();
-		this.maletas[this.numMaletas] = maleta;
-		this.numMaletas++;
+		this.maletas.add(maleta);
 	}
 
 	/**
@@ -177,18 +225,12 @@ public class Viajero implements Identificable {
 	 * @param maleta maleta a comprobar
 	 * @return true si está facturada por este viajero; false en caso contrario
 	 * @throws IllegalArgumentException cuando maleta == null
-	 * 
 	 */
 	public boolean tieneMaletaFacturada(Maleta maleta) {
 		if (maleta == null) {
 			throw new IllegalArgumentException("La maleta no puede ser null.");
 		}
-		for (int i = 0; i < this.numMaletas; i++) {
-			if (this.maletas[i].equals(maleta)) {
-				return true;
-			}
-		}
-		return false;
+		return buscarMaleta(maleta.getIdentificador()) != null;
 	}
 
 	/**
@@ -211,10 +253,14 @@ public class Viajero implements Identificable {
 		if (fechaHoraRecogida == null) {
 			throw new IllegalArgumentException("La fecha y hora de recogida no puede ser null.");
 		}
-		if (!tieneMaletaFacturada(maleta)) {
+		Maleta maletaPropia = buscarMaleta(maleta.getIdentificador());
+		if (maletaPropia == null) {
 			throw new IllegalArgumentException("La maleta indicada no pertenece a este viajero.");
 		}
-		cinta.retirarMaleta(maleta, fechaHoraRecogida);
+		cinta.retirarMaleta(maletaPropia, fechaHoraRecogida);
+		if (maleta != maletaPropia && !maleta.isRecogida()) {
+			maleta.registrarRecogida(fechaHoraRecogida);
+		}
 	}
 
 	/**
@@ -223,7 +269,22 @@ public class Viajero implements Identificable {
 	 * @return cantidad de maletas facturadas
 	 */
 	public int getNumMaletas() {
-		return this.numMaletas;
+		return this.maletas.size();
+	}
+
+	/**
+	 * Consulta el número de maletas del viajero que se transportan en la bodega del avión.
+	 * 
+	 * @return cantidad de maletas de bodega
+	 */
+	public int getNumMaletasBodega() {
+		int bultosBodega = 0;
+		for (int i = 0; i < this.maletas.size(); i++) {
+			if (this.maletas.get(i).vaABodega()) {
+				bultosBodega++;
+			}
+		}
+		return bultosBodega;
 	}
 
 	/**
@@ -233,8 +294,8 @@ public class Viajero implements Identificable {
 	 */
 	public double getPesoTotalEquipaje() {
 		double pesoTotal = 0.0;
-		for (int i = 0; i < this.numMaletas; i++) {
-			pesoTotal += this.maletas[i].getPeso();
+		for (int i = 0; i < this.maletas.size(); i++) {
+			pesoTotal += this.maletas.get(i).getPeso();
 		}
 		return pesoTotal;
 	}
@@ -242,14 +303,18 @@ public class Viajero implements Identificable {
 	/**
 	 * Consulta las maletas facturadas asociadas al viajero.
 	 * 
-	 * @return array con las maletas facturadas del viajero
+	 * @return array con copias independientes de las maletas facturadas del viajero
 	 */
 	public Maleta[] getMaletas() {
-		Maleta[] maletasCopia = new Maleta[this.numMaletas];
-		for (int i = 0; i < this.numMaletas; i++) {
-			maletasCopia[i] = this.maletas[i];
+		Maleta[] copia = new Maleta[this.maletas.size()];
+		for (int i = 0; i < this.maletas.size(); i++) {
+			copia[i] = this.maletas.get(i).clone();
 		}
-		return maletasCopia;
+		return copia;
+	}
+
+	ArrayList<Maleta> getMaletasInternas() {
+		return this.maletas;
 	}
 
 	/**
@@ -291,7 +356,25 @@ public class Viajero implements Identificable {
 			throw new IllegalStateException("El viajero o la tarjeta ya figuran como embarcados.");
 		}
 		tarjeta.autorizaEmbarque(credencialAutorizacion);
-		this.tarjetaEmbarque = tarjeta;
+		this.tarjetaEmbarque = clonarTarjetaEmbarque(tarjeta);
+	}
+
+	/**
+	 * Crea y devuelve una copia profunda del viajero, sus maletas y su tarjeta de embarque.
+	 * 
+	 * @return copia profunda del viajero
+	 */
+	@Override
+	public Viajero clone() {
+		try {
+			Viajero copia = (Viajero) super.clone();
+			copia.maletas = clonarListaMaletas(this.maletas);
+			copia.tarjetaEmbarque = clonarTarjetaEmbarque(this.tarjetaEmbarque);
+			copia.vueloAsignado = null;
+			return copia;
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError(e);
+		}
 	}
 
 	@Override
@@ -307,13 +390,8 @@ public class Viajero implements Identificable {
 	}
 
 	@Override
-	public int hashCode() {
-		return 31 + this.identificador.hashCode();
-	}
-
-	@Override
 	public String toString() {
 		return "Viajero [id=" + this.identificador + ", nombre=" + this.nombre + " " + this.apellidos
-				+ ", embarcado=" + isEmbarcado() + ", maletas=" + this.numMaletas + "]";
+				+ ", embarcado=" + isEmbarcado() + ", maletas=" + getNumMaletas() + "]";
 	}
 }

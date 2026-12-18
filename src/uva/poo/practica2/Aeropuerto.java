@@ -1,16 +1,17 @@
-package uva.poo.practica1;
+package uva.poo.practica2;
 
-import java.time.LocalDateTime;
 import es.uva.inf.poo.maps.GPSCoordinate;
 import fabricante.externo.tarjeta.TarjetaEmbarque;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 /**
- * Implementación de un tipo de dato que representa un aeropuerto y la gestión de sus vuelos y cintas de recogida.
+ * Clase abstracta que representa un aeropuerto, sus pistas y la gestión de sus vuelos y cintas de recogida.
  * 
  * @author pablmer
  * @author seraran
  */
-public class Aeropuerto {
+public abstract class Aeropuerto implements Identificable, Cloneable {
 	private static final int LONGITUD_IATA = 3;
 	private static final String CREDENCIAL_CREAR_TARJETA = "J1M6Nv65_B1R8T3X";
 	private static final String CREDENCIAL_AUTORIZAR_EMBARQUE = "G1bR13l1_A7k2M9P";
@@ -20,26 +21,29 @@ public class Aeropuerto {
 	private String direccion;
 	private String pais;
 	private GPSCoordinate coordenadas;
-	private Vuelo[] vuelos;
-	private int numVuelos;
-	private CintaRecogida[] cintas;
-	private int numCintas;
+	private double[] longitudesPistas;
+	private int maxVuelos;
+	private ArrayList<Vuelo> vuelos;
+	private int maxCintas;
+	private ArrayList<CintaRecogida> cintas;
 
 	/**
-	 * Inicialización de un aeropuerto indicando sus datos de registro y capacidades máximas operativas.
+	 * Inicialización de un aeropuerto indicando sus datos de registro, pistas y capacidades máximas operativas.
 	 * 
 	 * @param nombre nombre oficial del aeropuerto
 	 * @param codigoIATA código IATA de tres letras del aeropuerto
 	 * @param direccion dirección postal del aeropuerto
 	 * @param coordenadas posición GPS del aeropuerto
 	 * @param pais país donde se ubica el aeropuerto
+	 * @param longitudesPistas array con las longitudes en metros de las pistas de aterrizaje
 	 * @param maxVuelos número máximo de vuelos gestionables
 	 * @param maxCintas número máximo de cintas de recogida instalables
 	 * @throws IllegalArgumentException cuando algún texto es null o vacío, coordenadas == null,
-	 * el código IATA no tiene tres letras o las capacidades máximas son menores o iguales a cero
+	 * el código IATA no tiene tres letras, longitudesPistas es null, está vacío o contiene longitudes
+	 * menores o iguales que cero, o las capacidades máximas son menores o iguales a cero
 	 */
-	public Aeropuerto(String nombre, String codigoIATA, String direccion,
-			GPSCoordinate coordenadas, String pais, int maxVuelos, int maxCintas) {
+	protected Aeropuerto(String nombre, String codigoIATA, String direccion, GPSCoordinate coordenadas,
+			String pais, double[] longitudesPistas, int maxVuelos, int maxCintas) {
 		validarCadenaNoVacia(nombre, "El nombre del aeropuerto no puede ser nulo ni vacío.");
 		validarCodigoIATA(codigoIATA);
 		validarCadenaNoVacia(direccion, "La dirección no puede ser nula ni vacía.");
@@ -47,6 +51,7 @@ public class Aeropuerto {
 			throw new IllegalArgumentException("Las coordenadas GPS no pueden ser null.");
 		}
 		validarCadenaNoVacia(pais, "El país de origen no puede ser nulo ni vacío.");
+		validarPistasBasicas(longitudesPistas);
 		if (maxVuelos <= 0 || maxCintas <= 0) {
 			throw new IllegalArgumentException("Las capacidades máximas deben ser mayores que cero.");
 		}
@@ -55,10 +60,33 @@ public class Aeropuerto {
 		this.direccion = direccion.trim();
 		this.coordenadas = coordenadas;
 		this.pais = pais.trim();
-		this.vuelos = new Vuelo[maxVuelos];
-		this.numVuelos = 0;
-		this.cintas = new CintaRecogida[maxCintas];
-		this.numCintas = 0;
+		this.longitudesPistas = copiarArrayDoubles(longitudesPistas);
+		this.maxVuelos = maxVuelos;
+		this.vuelos = new ArrayList<Vuelo>();
+		this.maxCintas = maxCintas;
+		this.cintas = new ArrayList<CintaRecogida>();
+	}
+
+	/**
+	 * Constructor copia que crea un aeropuerto con copia profunda de sus pistas, cintas y vuelos.
+	 * 
+	 * @param otro aeropuerto a copiar
+	 * @throws IllegalArgumentException cuando otro == null
+	 */
+	protected Aeropuerto(Aeropuerto otro) {
+		if (otro == null) {
+			throw new IllegalArgumentException("El aeropuerto a copiar no puede ser null.");
+		}
+		this.nombre = otro.nombre;
+		this.codigoIATA = otro.codigoIATA;
+		this.direccion = otro.direccion;
+		this.pais = otro.pais;
+		this.coordenadas = otro.coordenadas;
+		this.longitudesPistas = copiarArrayDoubles(otro.longitudesPistas);
+		this.maxVuelos = otro.maxVuelos;
+		this.maxCintas = otro.maxCintas;
+		this.cintas = clonarListaCintas(otro.cintas);
+		this.vuelos = clonarListaVuelos(otro, otro.vuelos, this, this.cintas);
 	}
 
 	private void validarCadenaNoVacia(String cadena, String mensajeError) {
@@ -76,6 +104,47 @@ public class Aeropuerto {
 				throw new IllegalArgumentException("El código IATA solo puede contener letras.");
 			}
 		}
+	}
+
+	private void validarPistasBasicas(double[] pistas) {
+		if (pistas == null || pistas.length == 0) {
+			throw new IllegalArgumentException("El aeropuerto debe disponer de al menos una pista.");
+		}
+		for (int i = 0; i < pistas.length; i++) {
+			if (pistas[i] <= 0) {
+				throw new IllegalArgumentException("La longitud de cada pista debe ser mayor que cero.");
+			}
+		}
+	}
+
+	private double[] copiarArrayDoubles(double[] original) {
+		double[] copia = new double[original.length];
+		for (int i = 0; i < original.length; i++) {
+			copia[i] = original[i];
+		}
+		return copia;
+	}
+
+	private ArrayList<CintaRecogida> clonarListaCintas(ArrayList<CintaRecogida> originales) {
+		ArrayList<CintaRecogida> copia = new ArrayList<CintaRecogida>();
+		for (int i = 0; i < originales.size(); i++) {
+			copia.add(originales.get(i).clone());
+		}
+		return copia;
+	}
+
+	private ArrayList<Vuelo> clonarListaVuelos(Aeropuerto aeropuertoOriginal, ArrayList<Vuelo> originales,
+			Aeropuerto nuevoAeropuerto, ArrayList<CintaRecogida> nuevasCintas) {
+		ArrayList<Vuelo> copia = new ArrayList<Vuelo>();
+		for (int i = 0; i < originales.size(); i++) {
+			copia.add(originales.get(i).clonarParaAeropuerto(aeropuertoOriginal, nuevoAeropuerto, nuevasCintas));
+		}
+		return copia;
+	}
+
+	@Override
+	public String getIdentificador() {
+		return this.codigoIATA;
 	}
 
 	/**
@@ -124,11 +193,92 @@ public class Aeropuerto {
 	}
 
 	/**
-	 * Registra un nuevo vuelo en el aeropuerto.
+	 * Consulta el número de pistas de aterrizaje disponibles en el aeropuerto.
+	 * 
+	 * @return cantidad de pistas
+	 */
+	public int getNumPistas() {
+		return this.longitudesPistas.length;
+	}
+
+	/**
+	 * Consulta las longitudes en metros de todas las pistas del aeropuerto.
+	 * 
+	 * @return copia del array de longitudes de pista en metros
+	 */
+	public double[] getLongitudesPistas() {
+		return copiarArrayDoubles(this.longitudesPistas);
+	}
+
+	/**
+	 * Consulta la longitud en metros de la pista más larga del aeropuerto.
+	 * 
+	 * @return longitud máxima de pista en metros
+	 */
+	public double getLongitudPistaMaxima() {
+		double maxima = this.longitudesPistas[0];
+		for (int i = 1; i < this.longitudesPistas.length; i++) {
+			if (this.longitudesPistas[i] > maxima) {
+				maxima = this.longitudesPistas[i];
+			}
+		}
+		return maxima;
+	}
+
+	/**
+	 * Indica si el aeropuerto dispone de control de fronteras.
+	 * Las subclases deben devolver true únicamente cuando cuenten con control fronterizo.
+	 * 
+	 * @return true si dispone de control de fronteras; false en caso contrario
+	 */
+	public abstract boolean tieneControlFronteras();
+
+	/**
+	 * Comprueba si el aeropuerto admite un avión según sus características operativas y pistas.
+	 * Las subclases deben validar que avion no sea null y decidir sin comprobar tipos concretos.
+	 * 
+	 * @param avion avión a evaluar
+	 * @return true si el avión es admitido; false en caso contrario
+	 * @throws IllegalArgumentException cuando avion == null
+	 */
+	public abstract boolean admiteAvion(Avion avion);
+
+	/**
+	 * Verifica la admisión de un avión y lanza una excepción indicando el motivo si es rechazado.
+	 * Las subclases deben garantizar que el rechazo coincida con admiteAvion(avion) == false.
+	 * 
+	 * @param avion avión a validar
+	 * @throws IllegalArgumentException cuando avion == null o el aeropuerto no admite dicho avión
+	 */
+	protected abstract void validarAdmisionAvion(Avion avion);
+
+	/**
+	 * Comprueba si el aeropuerto admite instalar una cinta de recogida dada.
+	 * Las subclases deben validar que cinta no sea null y decidir mediante polimorfismo.
+	 * 
+	 * @param cinta cinta de recogida a evaluar
+	 * @return true si la cinta es admitida; false en caso contrario
+	 * @throws IllegalArgumentException cuando cinta == null
+	 */
+	public abstract boolean admiteCinta(CintaRecogida cinta);
+
+	/**
+	 * Calcula la tasa de aterrizaje aplicable a un vuelo que aterriza en este aeropuerto.
+	 * Las subclases deben validar que vuelo no sea null y aplicar su política tarifaria propia.
+	 * 
+	 * @param vuelo vuelo para el que se calcula la tasa
+	 * @return importe de la tasa de aterrizaje
+	 * @throws IllegalArgumentException cuando vuelo == null
+	 */
+	public abstract double calcularTasaAterrizaje(Vuelo vuelo);
+
+	/**
+	 * Registra un nuevo vuelo en el aeropuerto y, si aterriza en él, lo asocia como aeropuerto de destino.
 	 * 
 	 * @param vuelo vuelo a registrar
 	 * @throws IllegalArgumentException cuando vuelo == null, ya existe un vuelo con el mismo
-	 * código o ni su salida ni su llegada coinciden con las coordenadas del aeropuerto
+	 * código, ni su salida ni su llegada coinciden con las coordenadas del aeropuerto
+	 * o el aeropuerto no admite el avión asignado al vuelo
 	 * @throws IllegalStateException cuando se ha alcanzado la capacidad máxima de vuelos
 	 */
 	public void addVuelo(Vuelo vuelo) {
@@ -139,14 +289,17 @@ public class Aeropuerto {
 				&& !vuelo.getPosicionLlegada().equals(this.coordenadas)) {
 			throw new IllegalArgumentException("El vuelo debe salir o llegar a las coordenadas de este aeropuerto.");
 		}
-		if (existeElemento(this.vuelos, this.numVuelos, vuelo.getIdentificador())) {
+		validarAdmisionAvion(vuelo.getAvionInterno());
+		if (existeElemento(this.vuelos, vuelo.getIdentificador())) {
 			throw new IllegalArgumentException("Ya existe un vuelo con ese código en el aeropuerto.");
 		}
-		if (this.numVuelos >= this.vuelos.length) {
+		if (this.vuelos.size() >= this.maxVuelos) {
 			throw new IllegalStateException("Capacidad máxima de vuelos alcanzada.");
 		}
-		this.vuelos[this.numVuelos] = vuelo;
-		this.numVuelos++;
+		this.vuelos.add(vuelo);
+		if (vuelo.getPosicionLlegada().equals(this.coordenadas)) {
+			vuelo.asignarAeropuertoDestino(this);
+		}
 	}
 
 	/**
@@ -156,33 +309,56 @@ public class Aeropuerto {
 	 * @throws IllegalArgumentException cuando el código es null o no corresponde a ningún vuelo registrado
 	 */
 	public void eliminarVuelo(String identificadorVuelo) {
-		eliminarDeArray(this.vuelos, this.numVuelos, identificadorVuelo, "Vuelo no encontrado.");
-		this.numVuelos--;
+		eliminarElemento(this.vuelos, identificadorVuelo, "Vuelo no encontrado.");
 	}
 
 	/**
 	 * Consulta un vuelo registrado a partir de su código identificativo.
 	 * 
 	 * @param idVuelo código del vuelo buscado
-	 * @return vuelo correspondiente al código indicado
+	 * @return copia independiente del vuelo correspondiente al código indicado
 	 * @throws IllegalArgumentException cuando idVuelo == null o el vuelo no existe
 	 */
 	public Vuelo getVuelo(String idVuelo) {
-		int posicion = buscarPosicion(this.vuelos, this.numVuelos, idVuelo, "Vuelo no encontrado.");
-		return this.vuelos[posicion];
+		return buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.").clone();
 	}
 
 	/**
 	 * Consulta todos los vuelos registrados en el aeropuerto.
 	 * 
-	 * @return array con los vuelos registrados
+	 * @return array con copias independientes de los vuelos registrados
 	 */
 	public Vuelo[] getVuelos() {
-		Vuelo[] vuelosCopia = new Vuelo[this.numVuelos];
-		for (int i = 0; i < this.numVuelos; i++) {
-			vuelosCopia[i] = this.vuelos[i];
+		Vuelo[] copia = new Vuelo[this.vuelos.size()];
+		for (int i = 0; i < this.vuelos.size(); i++) {
+			copia[i] = this.vuelos.get(i).clone();
 		}
-		return vuelosCopia;
+		return copia;
+	}
+
+	/**
+	 * Cancela un vuelo registrado en el aeropuerto a partir de su código.
+	 * 
+	 * @param idVuelo código del vuelo a cancelar
+	 * @throws IllegalArgumentException cuando idVuelo == null o el vuelo no existe
+	 * @throws IllegalStateException cuando el vuelo ya está cancelado o ya ha despegado
+	 */
+	public void cancelarVuelo(String idVuelo) {
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
+		vuelo.cancelar();
+	}
+
+	/**
+	 * Registra el despegue de un vuelo del aeropuerto indicando su fecha y hora real de salida.
+	 * 
+	 * @param idVuelo código del vuelo que despega
+	 * @param fechaHoraReal fecha y hora real de despegue
+	 * @throws IllegalArgumentException cuando algún argumento es null o el vuelo no existe
+	 * @throws IllegalStateException cuando el vuelo está cancelado o ya ha despegado
+	 */
+	public void registrarDespegueVuelo(String idVuelo, LocalDateTime fechaHoraReal) {
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
+		vuelo.registrarDespegue(fechaHoraReal);
 	}
 
 	/**
@@ -207,7 +383,7 @@ public class Aeropuerto {
 		if (viajero == null) {
 			throw new IllegalArgumentException("El viajero no puede ser null.");
 		}
-		Vuelo vuelo = getVuelo(idVuelo);
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
 		vuelo.addViajero(viajero);
 		if (!viajero.tieneTarjetaEmbarque()) {
 			viajero.asignarTarjetaEmbarque(emitirNuevaTarjetaEmbarque());
@@ -228,15 +404,15 @@ public class Aeropuerto {
 		if (tarjetas == null) {
 			throw new IllegalArgumentException("El array de tarjetas no puede ser null.");
 		}
-		Vuelo vuelo = getVuelo(idVuelo);
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
 		if (vuelo.isCancelado()) {
 			throw new IllegalStateException("No se puede realizar el embarque de un vuelo cancelado.");
 		}
 		if (vuelo.isDespegado()) {
 			throw new IllegalStateException("El vuelo ya ha despegado.");
 		}
-		Viajero[] pasajeros = vuelo.getViajeros();
-		if (pasajeros.length != tarjetas.length) {
+		ArrayList<Viajero> pasajeros = vuelo.getViajerosInternos();
+		if (pasajeros.size() != tarjetas.length) {
 			throw new IllegalArgumentException("Número de tarjetas no coincide con número de pasajeros.");
 		}
 		for (int i = 0; i < tarjetas.length; i++) {
@@ -244,8 +420,8 @@ public class Aeropuerto {
 				throw new IllegalArgumentException("Ninguna tarjeta de embarque puede ser null.");
 			}
 		}
-		for (int i = 0; i < pasajeros.length; i++) {
-			pasajeros[i].embarcar(tarjetas[i], CREDENCIAL_AUTORIZAR_EMBARQUE);
+		for (int i = 0; i < pasajeros.size(); i++) {
+			pasajeros.get(i).embarcar(tarjetas[i], CREDENCIAL_AUTORIZAR_EMBARQUE);
 		}
 	}
 
@@ -258,115 +434,95 @@ public class Aeropuerto {
 	 * o algún pasajero ya había embarcado
 	 */
 	public void realizarEmbarque(String idVuelo) {
-		Vuelo vuelo = getVuelo(idVuelo);
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
 		if (vuelo.isCancelado()) {
 			throw new IllegalStateException("No se puede realizar el embarque de un vuelo cancelado.");
 		}
 		if (vuelo.isDespegado()) {
 			throw new IllegalStateException("El vuelo ya ha despegado.");
 		}
-		Viajero[] pasajeros = vuelo.getViajeros();
-		for (int i = 0; i < pasajeros.length; i++) {
-			if (!pasajeros[i].tieneTarjetaEmbarque()) {
-				pasajeros[i].asignarTarjetaEmbarque(emitirNuevaTarjetaEmbarque());
+		ArrayList<Viajero> pasajeros = vuelo.getViajerosInternos();
+		for (int i = 0; i < pasajeros.size(); i++) {
+			Viajero pasajero = pasajeros.get(i);
+			if (!pasajero.tieneTarjetaEmbarque()) {
+				pasajero.asignarTarjetaEmbarque(emitirNuevaTarjetaEmbarque());
 			}
-			pasajeros[i].embarcar(CREDENCIAL_AUTORIZAR_EMBARQUE);
+			pasajero.embarcar(CREDENCIAL_AUTORIZAR_EMBARQUE);
 		}
 	}
 
 	/**
 	 * Consulta todos los vuelos operativos del aeropuerto.
 	 * 
-	 * @return array con los vuelos operativos
+	 * @return array con copias independientes de los vuelos operativos
 	 */
 	public Vuelo[] obtenerVuelosOperativos() {
-		int contador = 0;
-		for (int i = 0; i < this.numVuelos; i++) {
-			if (this.vuelos[i].isOperativo()) {
-				contador++;
+		ArrayList<Vuelo> operativos = new ArrayList<Vuelo>();
+		for (int i = 0; i < this.vuelos.size(); i++) {
+			if (this.vuelos.get(i).isOperativo()) {
+				operativos.add(this.vuelos.get(i).clone());
 			}
 		}
-		Vuelo[] operativos = new Vuelo[contador];
-		int indice = 0;
-		for (int i = 0; i < this.numVuelos; i++) {
-			if (this.vuelos[i].isOperativo()) {
-				operativos[indice] = this.vuelos[i];
-				indice++;
-			}
-		}
-		return operativos;
+		return convertirListaVuelosAArray(operativos);
 	}
 
 	/**
 	 * Consulta todos los vuelos que se encuentran con retraso respecto a la hora indicada.
 	 * 
 	 * @param horaActual fecha y hora de referencia
-	 * @return array con los vuelos retrasados
+	 * @return array con copias independientes de los vuelos retrasados
 	 * @throws IllegalArgumentException cuando horaActual == null
 	 */
 	public Vuelo[] obtenerVuelosRetrasados(LocalDateTime horaActual) {
 		if (horaActual == null) {
 			throw new IllegalArgumentException("La hora actual no puede ser null.");
 		}
-		int contador = 0;
-		for (int i = 0; i < this.numVuelos; i++) {
-			if (this.vuelos[i].isRetrasado(horaActual)) {
-				contador++;
+		ArrayList<Vuelo> retrasados = new ArrayList<Vuelo>();
+		for (int i = 0; i < this.vuelos.size(); i++) {
+			if (this.vuelos.get(i).isRetrasado(horaActual)) {
+				retrasados.add(this.vuelos.get(i).clone());
 			}
 		}
-		Vuelo[] retrasados = new Vuelo[contador];
-		int indice = 0;
-		for (int i = 0; i < this.numVuelos; i++) {
-			if (this.vuelos[i].isRetrasado(horaActual)) {
-				retrasados[indice] = this.vuelos[i];
-				indice++;
-			}
-		}
-		return retrasados;
+		return convertirListaVuelosAArray(retrasados);
 	}
 
 	/**
 	 * Consulta todos los vuelos cancelados del aeropuerto.
 	 * 
-	 * @return array con los vuelos cancelados
+	 * @return array con copias independientes de los vuelos cancelados
 	 */
 	public Vuelo[] obtenerVuelosCancelados() {
-		int contador = 0;
-		for (int i = 0; i < this.numVuelos; i++) {
-			if (this.vuelos[i].isCancelado()) {
-				contador++;
+		ArrayList<Vuelo> cancelados = new ArrayList<Vuelo>();
+		for (int i = 0; i < this.vuelos.size(); i++) {
+			if (this.vuelos.get(i).isCancelado()) {
+				cancelados.add(this.vuelos.get(i).clone());
 			}
 		}
-		Vuelo[] cancelados = new Vuelo[contador];
-		int indice = 0;
-		for (int i = 0; i < this.numVuelos; i++) {
-			if (this.vuelos[i].isCancelado()) {
-				cancelados[indice] = this.vuelos[i];
-				indice++;
-			}
-		}
-		return cancelados;
+		return convertirListaVuelosAArray(cancelados);
 	}
 
 	/**
 	 * Añade una cinta de recogida de equipajes al aeropuerto.
 	 * 
 	 * @param cinta cinta de recogida a añadir
-	 * @throws IllegalArgumentException cuando cinta == null o ya existe otra con igual identificador
+	 * @throws IllegalArgumentException cuando cinta == null, no es admitida por este aeropuerto
+	 * o ya existe otra con igual identificador
 	 * @throws IllegalStateException cuando se ha alcanzado el límite máximo de cintas del aeropuerto
 	 */
 	public void addCinta(CintaRecogida cinta) {
 		if (cinta == null) {
 			throw new IllegalArgumentException("La cinta no puede ser null.");
 		}
-		if (existeElemento(this.cintas, this.numCintas, cinta.getIdentificador())) {
+		if (!admiteCinta(cinta)) {
+			throw new IllegalArgumentException("Este aeropuerto no admite el tipo de cinta indicado.");
+		}
+		if (existeElemento(this.cintas, cinta.getIdentificador())) {
 			throw new IllegalArgumentException("Ya existe una cinta con ese identificador.");
 		}
-		if (this.numCintas >= this.cintas.length) {
+		if (this.cintas.size() >= this.maxCintas) {
 			throw new IllegalStateException("No hay espacio para más cintas de recogida.");
 		}
-		this.cintas[this.numCintas] = cinta;
-		this.numCintas++;
+		this.cintas.add(cinta);
 	}
 
 	/**
@@ -377,28 +533,37 @@ public class Aeropuerto {
 	 * @throws IllegalStateException cuando la cinta tiene equipaje sin recoger o está asignada a un vuelo operativo
 	 */
 	public void eliminarCinta(String idCinta) {
-		int posicion = buscarPosicion(this.cintas, this.numCintas, idCinta, "Cinta no encontrada.");
-		CintaRecogida cinta = this.cintas[posicion];
+		CintaRecogida cinta = buscarElemento(this.cintas, idCinta, "Cinta no encontrada.");
 		if (cinta.tieneEquipajePendiente()) {
 			throw new IllegalStateException("No se puede eliminar una cinta con equipaje pendiente de recoger.");
 		}
 		if (estaCintaAsignadaAVueloActivo(cinta, null)) {
 			throw new IllegalStateException("No se puede eliminar una cinta asignada a un vuelo operativo.");
 		}
-		eliminarDeArray(this.cintas, this.numCintas, idCinta, "Cinta no encontrada.");
-		this.numCintas--;
+		eliminarElemento(this.cintas, idCinta, "Cinta no encontrada.");
 	}
 
 	/**
 	 * Consulta una cinta de recogida del aeropuerto a partir de su identificador.
 	 * 
 	 * @param idCinta identificador de la cinta buscada
-	 * @return cinta de recogida correspondiente
+	 * @return copia independiente de la cinta de recogida correspondiente
 	 * @throws IllegalArgumentException cuando idCinta == null o la cinta no existe
 	 */
 	public CintaRecogida getCinta(String idCinta) {
-		int posicion = buscarPosicion(this.cintas, this.numCintas, idCinta, "Cinta no encontrada.");
-		return this.cintas[posicion];
+		return buscarElemento(this.cintas, idCinta, "Cinta no encontrada.").clone();
+	}
+
+	/**
+	 * Modifica el estado operativo de una cinta de recogida registrada en el aeropuerto.
+	 * 
+	 * @param idCinta identificador de la cinta a modificar
+	 * @param operativa true para activar la cinta; false para desactivarla
+	 * @throws IllegalArgumentException cuando idCinta == null o la cinta no existe
+	 */
+	public void setCintaOperativa(String idCinta, boolean operativa) {
+		CintaRecogida cinta = buscarElemento(this.cintas, idCinta, "Cinta no encontrada.");
+		cinta.setOperativa(operativa);
 	}
 
 	/**
@@ -408,26 +573,26 @@ public class Aeropuerto {
 	 * @param cinta cinta de recogida a asignar
 	 * @throws IllegalArgumentException cuando algún argumento es null, el vuelo no existe
 	 * o la cinta no pertenece al aeropuerto
-	 * @throws IllegalStateException cuando el vuelo está cancelado, la cinta no está operativa
-	 * o ya está asignada a otro vuelo operativo
+	 * @throws IllegalStateException cuando el vuelo está cancelado, el avión del vuelo no necesita cinta,
+	 * la cinta no está operativa o ya está asignada a otro vuelo operativo
 	 */
 	public void asignarCintaAVuelo(String idVuelo, CintaRecogida cinta) {
 		if (cinta == null) {
 			throw new IllegalArgumentException("La cinta no puede ser null.");
 		}
-		Vuelo vuelo = getVuelo(idVuelo);
-		buscarPosicion(this.cintas, this.numCintas, cinta.getIdentificador(), "La cinta no pertenece al aeropuerto.");
-		if (estaCintaAsignadaAVueloActivo(cinta, vuelo)) {
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
+		CintaRecogida cintaInterna = buscarElemento(
+				this.cintas, cinta.getIdentificador(), "La cinta no pertenece al aeropuerto.");
+		if (estaCintaAsignadaAVueloActivo(cintaInterna, vuelo)) {
 			throw new IllegalStateException("La cinta ya está asignada a otro vuelo operativo.");
 		}
-		vuelo.asignarCinta(cinta);
+		vuelo.asignarCinta(cintaInterna);
 	}
 
 	private boolean estaCintaAsignadaAVueloActivo(CintaRecogida cinta, Vuelo vueloExcluido) {
-		for (int i = 0; i < this.numVuelos; i++) {
-			Vuelo actual = this.vuelos[i];
-			if (actual != vueloExcluido && actual.isOperativo() && actual.tieneCintaAsignada()
-					&& actual.getCintaAsignada().equals(cinta)) {
+		for (int i = 0; i < this.vuelos.size(); i++) {
+			Vuelo actual = this.vuelos.get(i);
+			if (actual != vueloExcluido && actual.isOperativo() && actual.tieneCintaAsignada(cinta)) {
 				return true;
 			}
 		}
@@ -442,96 +607,136 @@ public class Aeropuerto {
 	 * @throws IllegalStateException cuando el vuelo no puede descargar su equipaje en la cinta
 	 */
 	public void descargarEquipajeDeVuelo(String idVuelo) {
-		Vuelo vuelo = getVuelo(idVuelo);
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
 		vuelo.descargarEquipajeEnCinta();
 	}
 
 	/**
 	 * Consulta las cintas de recogida del aeropuerto que se encuentran operativas.
 	 * 
-	 * @return array con las cintas operativas
+	 * @return array con copias independientes de las cintas operativas
 	 */
 	public CintaRecogida[] consultarCintasOperativas() {
-		int contador = 0;
-		for (int i = 0; i < this.numCintas; i++) {
-			if (this.cintas[i].isOperativa()) {
-				contador++;
+		ArrayList<CintaRecogida> operativas = new ArrayList<CintaRecogida>();
+		for (int i = 0; i < this.cintas.size(); i++) {
+			if (this.cintas.get(i).isOperativa()) {
+				operativas.add(this.cintas.get(i).clone());
 			}
 		}
-		CintaRecogida[] cintasOperativas = new CintaRecogida[contador];
-		int indice = 0;
-		for (int i = 0; i < this.numCintas; i++) {
-			if (this.cintas[i].isOperativa()) {
-				cintasOperativas[indice] = this.cintas[i];
-				indice++;
-			}
-		}
-		return cintasOperativas;
+		return convertirListaCintasAArray(operativas);
 	}
 
 	/**
 	 * Consulta las cintas de recogida donde queda algún equipaje pendiente de recoger.
 	 * 
-	 * @return array con las cintas que contienen equipaje sin recoger
+	 * @return array con copias independientes de las cintas que contienen equipaje sin recoger
 	 */
 	public CintaRecogida[] consultarCintasConEquipajePendiente() {
-		int contador = 0;
-		for (int i = 0; i < this.numCintas; i++) {
-			if (this.cintas[i].tieneEquipajePendiente()) {
-				contador++;
+		ArrayList<CintaRecogida> pendientes = new ArrayList<CintaRecogida>();
+		for (int i = 0; i < this.cintas.size(); i++) {
+			if (this.cintas.get(i).tieneEquipajePendiente()) {
+				pendientes.add(this.cintas.get(i).clone());
 			}
 		}
-		CintaRecogida[] pendientes = new CintaRecogida[contador];
-		int indice = 0;
-		for (int i = 0; i < this.numCintas; i++) {
-			if (this.cintas[i].tieneEquipajePendiente()) {
-				pendientes[indice] = this.cintas[i];
-				indice++;
-			}
-		}
-		return pendientes;
+		return convertirListaCintasAArray(pendientes);
 	}
 
 	/**
 	 * Consulta todas las cintas de recogida registradas en el aeropuerto.
 	 * 
-	 * @return array con las cintas del aeropuerto
+	 * @return array con copias independientes de las cintas del aeropuerto
 	 */
 	public CintaRecogida[] getCintas() {
-		CintaRecogida[] cintasCopia = new CintaRecogida[this.numCintas];
-		for (int i = 0; i < this.numCintas; i++) {
-			cintasCopia[i] = this.cintas[i];
+		CintaRecogida[] copia = new CintaRecogida[this.cintas.size()];
+		for (int i = 0; i < this.cintas.size(); i++) {
+			copia[i] = this.cintas.get(i).clone();
 		}
-		return cintasCopia;
+		return copia;
 	}
 
-	private boolean existeElemento(Identificable[] array, int numElementos, String idBuscado) {
-		for (int i = 0; i < numElementos; i++) {
-			if (array[i].getIdentificador().equals(idBuscado)) {
+	private <E extends Identificable> boolean existeElemento(ArrayList<E> lista, String idBuscado) {
+		if (idBuscado == null) {
+			throw new IllegalArgumentException("El identificador buscado no puede ser null.");
+		}
+		for (int i = 0; i < lista.size(); i++) {
+			if (lista.get(i).getIdentificador().equals(idBuscado)) {
 				return true;
 			}
 		}
 		return false;
 	}
 
-	private void eliminarDeArray(Identificable[] array, int numElementos, String idBuscado, String mensajeError) {
-		int posicion = buscarPosicion(array, numElementos, idBuscado, mensajeError);
-		for (int i = posicion; i < numElementos - 1; i++) {
-			array[i] = array[i + 1];
-		}
-		array[numElementos - 1] = null;
-	}
-
-	private int buscarPosicion(Identificable[] array, int numElementos, String idBuscado, String mensajeError) {
+	private <E extends Identificable> E buscarElemento(ArrayList<E> lista, String idBuscado, String mensajeError) {
 		if (idBuscado == null) {
 			throw new IllegalArgumentException("El identificador buscado no puede ser null.");
 		}
-		for (int i = 0; i < numElementos; i++) {
-			if (array[i].getIdentificador().equals(idBuscado)) {
-				return i;
+		for (int i = 0; i < lista.size(); i++) {
+			E actual = lista.get(i);
+			if (actual.getIdentificador().equals(idBuscado)) {
+				return actual;
 			}
 		}
 		throw new IllegalArgumentException(mensajeError);
+	}
+
+	private <E extends Identificable> void eliminarElemento(
+			ArrayList<E> lista, String idBuscado, String mensajeError) {
+		if (idBuscado == null) {
+			throw new IllegalArgumentException("El identificador buscado no puede ser null.");
+		}
+		for (int i = 0; i < lista.size(); i++) {
+			if (lista.get(i).getIdentificador().equals(idBuscado)) {
+				lista.remove(i);
+				return;
+			}
+		}
+		throw new IllegalArgumentException(mensajeError);
+	}
+
+	private Vuelo[] convertirListaVuelosAArray(ArrayList<Vuelo> lista) {
+		Vuelo[] resultado = new Vuelo[lista.size()];
+		for (int i = 0; i < lista.size(); i++) {
+			resultado[i] = lista.get(i);
+		}
+		return resultado;
+	}
+
+	private CintaRecogida[] convertirListaCintasAArray(ArrayList<CintaRecogida> lista) {
+		CintaRecogida[] resultado = new CintaRecogida[lista.size()];
+		for (int i = 0; i < lista.size(); i++) {
+			resultado[i] = lista.get(i);
+		}
+		return resultado;
+	}
+
+	Aeropuerto copiaSinVuelos() {
+		try {
+			Aeropuerto copia = (Aeropuerto) super.clone();
+			copia.longitudesPistas = copiarArrayDoubles(this.longitudesPistas);
+			copia.vuelos = new ArrayList<Vuelo>();
+			copia.cintas = new ArrayList<CintaRecogida>();
+			return copia;
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError(e);
+		}
+	}
+
+	/**
+	 * Crea y devuelve una copia profunda del aeropuerto, sus pistas, sus cintas y sus vuelos.
+	 * 
+	 * @return copia profunda del aeropuerto
+	 */
+	@Override
+	public Aeropuerto clone() {
+		try {
+			Aeropuerto copia = (Aeropuerto) super.clone();
+			copia.longitudesPistas = copiarArrayDoubles(this.longitudesPistas);
+			copia.cintas = clonarListaCintas(this.cintas);
+			copia.vuelos = clonarListaVuelos(this, this.vuelos, copia, copia.cintas);
+			return copia;
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError(e);
+		}
 	}
 
 	@Override
@@ -547,13 +752,9 @@ public class Aeropuerto {
 	}
 
 	@Override
-	public int hashCode() {
-		return 31 + this.codigoIATA.hashCode();
-	}
-
-	@Override
 	public String toString() {
 		return "Aeropuerto [nombre=" + this.nombre + ", codigoIATA=" + this.codigoIATA
-				+ ", pais=" + this.pais + ", vuelos=" + this.numVuelos + ", cintas=" + this.numCintas + "]";
+				+ ", pais=" + this.pais + ", pistas=" + this.longitudesPistas.length
+				+ ", vuelos=" + this.vuelos.size() + ", cintas=" + this.cintas.size() + "]";
 	}
 }

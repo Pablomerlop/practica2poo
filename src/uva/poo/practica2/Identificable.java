@@ -1,4 +1,4 @@
-package uva.poo.practica1;
+package uva.poo.practica2;
 
 /**
  * Interfaz para los elementos del sistema que poseen un identificador único.

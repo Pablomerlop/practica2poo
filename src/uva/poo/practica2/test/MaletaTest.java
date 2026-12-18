@@ -1,11 +1,12 @@
-package uva.poo.practica1.test;
+package uva.poo.practica2.test;
 
 import static org.junit.Assert.*;
 
 import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
-import uva.poo.practica1.Maleta;
+
+import uva.poo.practica2.Maleta;
 
 /**
  * Pruebas unitarias de la clase Maleta.

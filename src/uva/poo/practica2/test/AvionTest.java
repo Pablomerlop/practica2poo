@@ -1,10 +1,11 @@
-package uva.poo.practica1.test;
+package uva.poo.practica2.test;
 
 import static org.junit.Assert.*;
 
 import org.junit.Before;
 import org.junit.Test;
-import uva.poo.practica1.Avion;
+
+import uva.poo.practica2.Avion;
 
 /**
  * Pruebas unitarias de la clase Avion.

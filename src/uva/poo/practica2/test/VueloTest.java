@@ -1,16 +1,17 @@
-package uva.poo.practica1.test;
+package uva.poo.practica2.test;
 
 import static org.junit.Assert.*;
 
 import es.uva.inf.poo.maps.GPSCoordinate;
+import uva.poo.practica2.Avion;
+import uva.poo.practica2.CintaRecogida;
+import uva.poo.practica2.Maleta;
+import uva.poo.practica2.Viajero;
+import uva.poo.practica2.Vuelo;
+
 import java.time.LocalDateTime;
 import org.junit.Before;
 import org.junit.Test;
-import uva.poo.practica1.Avion;
-import uva.poo.practica1.CintaRecogida;
-import uva.poo.practica1.Maleta;
-import uva.poo.practica1.Viajero;
-import uva.poo.practica1.Vuelo;
 
 /**
  * Pruebas unitarias de la clase Vuelo.

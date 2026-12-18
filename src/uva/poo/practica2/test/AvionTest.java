@@ -4,11 +4,13 @@ import static org.junit.Assert.*;
 
 import org.junit.Before;
 import org.junit.Test;
-
 import uva.poo.practica2.Avion;
+import uva.poo.practica2.AvionCarga;
+import uva.poo.practica2.AvionLargoRecorrido;
+import uva.poo.practica2.AvionRegional;
 
 /**
- * Pruebas unitarias de la clase Avion.
+ * Pruebas unitarias de la clase abstracta Avion.
  * 
  * @author pablmer
  * @author seraran
@@ -16,161 +18,144 @@ import uva.poo.practica2.Avion;
 public class AvionTest {
 
 	private static final double ERROR_ADMISIBLE = 0.001;
-	private Avion avion;
+	private Avion regional;
+	private Avion largoRecorrido;
+	private Avion carga;
 
 	@Before
-	public void crearAvion() {
-		avion = new Avion("4563AGH", "Airbom 300", 10, 20, 120, 3000.0, 150);
+	public void setUp() {
+		regional = new AvionRegional("EC-REG", "ATR 72", 10, 60, 1500.0, 80, 1800.0);
+		largoRecorrido = new AvionLargoRecorrido("EC-LRG", "Airbus A350", 20, 40, 200, 12000.0, 400, 3200.0);
+		carga = new AvionCarga("EC-CRG", "Boeing 747F", 4, 50000.0, 1000, 3400.0);
 	}
 
 	@Test
-	public void testEstadoInicial() {
-		assertEquals("4563AGH", avion.getMatricula());
-		assertEquals("4563AGH", avion.getIdentificador());
-		assertEquals("Airbom 300", avion.getModelo());
-		assertEquals(10, avion.getPlazasPrimera());
-		assertEquals(20, avion.getPlazasBusiness());
-		assertEquals(120, avion.getPlazasTurista());
-		assertEquals(150, avion.getPlazasTotales());
-		assertEquals(150, avion.getCapacidadMaximaPasajeros());
-		assertEquals(3000.0, avion.getEquipajeMaxKg(), ERROR_ADMISIBLE);
-		assertEquals(150, avion.getMaxMaletas());
-		assertNotNull(avion.toString());
+	public void testGetIdentificadorCoincideConMatricula() {
+		assertEquals("EC-REG", regional.getIdentificador());
+		assertEquals("EC-REG", regional.getMatricula());
 	}
 
 	@Test
-	public void testInicializacionValidaAvlinf() {
-		Avion avioneta = new Avion("1111AAA", "Avioneta Villanubla", 0, 0, 1, 0.5, 0);
-		assertEquals(1, avioneta.getPlazasTotales());
-		assertEquals(1, avioneta.getCapacidadMaximaPasajeros());
-		assertEquals(0, avioneta.getMaxMaletas());
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaMatriculaNula() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion(null, "Airbom 300", 10, 20, 120, 3000.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaMatriculaVacia() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("   ", "Airbom 300", 10, 20, 120, 3000.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaModeloNulo() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("4563AGH", null, 10, 20, 120, 3000.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaModeloVacio() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("4563AGH", "", 10, 20, 120, 3000.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaModeloEspacios() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("4563AGH", "   ", 10, 20, 120, 3000.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaPrimeraNegativa() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("4563AGH", "Airbom 300", -1, 20, 120, 3000.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaBusinessNegativa() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("4563AGH", "Airbom 300", 10, -1, 120, 3000.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaTuristaNegativa() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("4563AGH", "Airbom 300", 10, 20, -1, 3000.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaCeroPlazasAvlinf() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("4563AGH", "Airbom 300", 0, 0, 0, 3000.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaEquipajeCeroAvlinf() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("4563AGH", "Airbom 300", 10, 20, 120, 0.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaEquipajeNegativo() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("4563AGH", "Airbom 300", 10, 20, 120, -50.0, 150);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaMaletasNegativas() {
-		@SuppressWarnings("unused")
-		Avion a = new Avion("4563AGH", "Airbom 300", 10, 20, 120, 3000.0, -1);
+	public void testGetMatriculaYModeloEliminanEspacios() {
+		Avion a = new AvionRegional("  EC-001  ", "  CRJ-900  ", 5, 50, 1000.0, 50, 2000.0);
+		assertEquals("EC-001", a.getMatricula());
+		assertEquals("CRJ-900", a.getModelo());
 	}
 
 	@Test
-	public void testRedistribuirPlazasBien() {
-		avion.redistribuirPlazas(20, 30, 100);
-		assertEquals(20, avion.getPlazasPrimera());
-		assertEquals(30, avion.getPlazasBusiness());
-		assertEquals(100, avion.getPlazasTurista());
-		assertEquals(150, avion.getPlazasTotales());
-		assertEquals(150, avion.getCapacidadMaximaPasajeros());
+	public void testGetCapacidadMaximaPasajerosNoCambiaTrasRedistribuir() {
+		largoRecorrido.redistribuirPlazas(10, 20, 100);
+		assertEquals(130, largoRecorrido.getPlazasTotales());
+		assertEquals(260, largoRecorrido.getCapacidadMaximaPasajeros());
 	}
 
 	@Test
-	public void testRedistribuirPlazasMenosDelTotalAvlinf() {
-		avion.redistribuirPlazas(0, 0, 1);
-		assertEquals(1, avion.getPlazasTotales());
-		assertEquals(150, avion.getCapacidadMaximaPasajeros());
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testRedistribuirPlazasExcede() {
-		avion.redistribuirPlazas(20, 30, 101);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testRedistribuirPlazasCeroAvlinf() {
-		avion.redistribuirPlazas(0, 0, 0);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testRedistribuirPlazasPrimeraNegativa() {
-		avion.redistribuirPlazas(-1, 30, 100);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testRedistribuirPlazasBusinessNegativa() {
-		avion.redistribuirPlazas(10, -1, 100);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testRedistribuirPlazasTuristaNegativa() {
-		avion.redistribuirPlazas(10, 20, -1);
+	public void testAvionRegionalNoPuedeCubrirDistanciaLarga() {
+		assertFalse(regional.puedeCubrirDistancia(1000.0));
 	}
 
 	@Test
-	public void testEquals() {
-		Avion eq1 = new Avion("4563AGH", "Boeing 21", 5, 5, 5, 500.0, 10);
-		Avion distinto = new Avion("99AA99", "Airbom 300", 10, 20, 120, 3000.0, 150);
+	public void testAvionLargoRecorridoPuedeCubrirDistanciaLarga() {
+		assertTrue(largoRecorrido.puedeCubrirDistancia(10000.0));
+	}
 
-		assertEquals(avion, avion);
-		assertEquals(avion, eq1);
-		assertEquals(eq1, avion);
-		assertEquals(avion.hashCode(), eq1.hashCode());
-		assertNotEquals(avion, distinto);
-		assertNotEquals(avion, null);
-		assertNotEquals(avion, "4563AGH");
+	@Test
+	public void testAvionCargaPuedeCubrirDistanciaLarga() {
+		assertTrue(carga.puedeCubrirDistancia(10000.0));
+	}
+
+	@Test
+	public void testAvionRegionalNoEsDeCarga() {
+		assertFalse(regional.esDeCarga());
+	}
+
+	@Test
+	public void testAvionLargoRecorridoNoEsDeCarga() {
+		assertFalse(largoRecorrido.esDeCarga());
+	}
+
+	@Test
+	public void testAvionCargaEsDeCarga() {
+		assertTrue(carga.esDeCarga());
+	}
+
+	@Test
+	public void testAvionRegionalNecesitaCinta() {
+		assertTrue(regional.necesitaCintaRecogida());
+	}
+
+	@Test
+	public void testAvionLargoRecorridoNecesitaCinta() {
+		assertTrue(largoRecorrido.necesitaCintaRecogida());
+	}
+
+	@Test
+	public void testAvionCargaNoNecesitaCinta() {
+		assertFalse(carga.necesitaCintaRecogida());
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testRedistribuirPlazasRegionalRechazaPrimera() {
+		regional.redistribuirPlazas(1, 9, 60);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testRedistribuirPlazasCargaRechazaBusiness() {
+		carga.redistribuirPlazas(0, 1, 2);
+	}
+
+	@Test
+	public void testRedistribuirPlazasLargoRecorridoAdmiteTresClases() {
+		largoRecorrido.redistribuirPlazas(30, 30, 200);
+		assertEquals(30, largoRecorrido.getPlazasPrimera());
+		assertEquals(30, largoRecorrido.getPlazasBusiness());
+		assertEquals(200, largoRecorrido.getPlazasTurista());
+	}
+
+	@Test
+	public void testCloneEsIndependienteDelOriginal() {
+		Avion copia = largoRecorrido.clone();
+		copia.redistribuirPlazas(5, 5, 5);
+		assertEquals(260, largoRecorrido.getPlazasTotales());
+		assertEquals(15, copia.getPlazasTotales());
+		assertNotSame(largoRecorrido, copia);
+	}
+
+	@Test
+	public void testEqualsReflexivo() {
+		assertEquals(regional, regional);
+	}
+
+	@Test
+	public void testEqualsMismaMatriculaYMismaSubclase() {
+		Avion otro = new AvionRegional("EC-REG", "Otro modelo", 1, 1, 500.0, 10, 1500.0);
+		assertEquals(regional, otro);
+	}
+
+	@Test
+	public void testEqualsMismaMatriculaDistintaSubclaseEsFalse() {
+		Avion otroTipo = new AvionCarga("EC-REG", "Boeing 747F", 0, 50000.0, 500, 3200.0);
+		assertNotEquals(regional, otroTipo);
+	}
+
+	@Test
+	public void testEqualsDistintaMatriculaEsFalse() {
+		Avion otro = new AvionRegional("EC-ZZZ", "ATR 72", 10, 60, 1500.0, 80, 1800.0);
+		assertNotEquals(regional, otro);
+	}
+
+	@Test
+	public void testEqualsConNuloEsFalse() {
+		assertNotEquals(regional, null);
+	}
+
+	@Test
+	public void testEqualsConOtroTipoEsFalse() {
+		assertNotEquals(regional, "EC-REG");
+	}
+
+	@Test
+	public void testGetLongitudPistaNecesaria() {
+		assertEquals(1800.0, regional.getLongitudPistaNecesaria(), ERROR_ADMISIBLE);
 	}
 }

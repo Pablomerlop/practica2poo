@@ -66,8 +66,8 @@ public class Vuelo implements Identificable, Cloneable {
 		this.fechaHoraSalidaReal = null;
 		this.posicionSalida = posicionSalida;
 		this.posicionLlegada = posicionLlegada;
-		this.viajeros = new ArrayList<Viajero>();
-		this.cintasAsignadas = new ArrayList<CintaRecogida>();
+		this.viajeros = new ArrayList<>();
+		this.cintasAsignadas = new ArrayList<>();
 		this.aeropuertoDestino = null;
 		this.cancelado = false;
 		this.equipajeDescargado = false;
@@ -101,7 +101,7 @@ public class Vuelo implements Identificable, Cloneable {
 	}
 
 	private ArrayList<Viajero> clonarListaViajeros(ArrayList<Viajero> originales, Vuelo vueloDestino) {
-		ArrayList<Viajero> copia = new ArrayList<Viajero>();
+		ArrayList<Viajero> copia = new ArrayList<>();
 		for (int i = 0; i < originales.size(); i++) {
 			Viajero viajeroCopia = originales.get(i).clone();
 			viajeroCopia.setVueloAsignado(vueloDestino);
@@ -111,7 +111,7 @@ public class Vuelo implements Identificable, Cloneable {
 	}
 
 	private ArrayList<CintaRecogida> clonarListaCintas(ArrayList<CintaRecogida> originales) {
-		ArrayList<CintaRecogida> copia = new ArrayList<CintaRecogida>();
+		ArrayList<CintaRecogida> copia = new ArrayList<>();
 		for (int i = 0; i < originales.size(); i++) {
 			copia.add(originales.get(i).clone());
 		}
@@ -627,7 +627,7 @@ public class Vuelo implements Identificable, Cloneable {
 	}
 
 	private ArrayList<Maleta> obtenerMaletasParaCinta() {
-		ArrayList<Maleta> resultado = new ArrayList<Maleta>();
+		ArrayList<Maleta> resultado = new ArrayList<>();
 		for (int i = 0; i < this.viajeros.size(); i++) {
 			ArrayList<Maleta> maletasViajero = this.viajeros.get(i).getMaletasInternas();
 			for (int j = 0; j < maletasViajero.size(); j++) {
@@ -717,7 +717,7 @@ public class Vuelo implements Identificable, Cloneable {
 			Vuelo copia = (Vuelo) super.clone();
 			copia.avion = this.avion.clone();
 			copia.viajeros = clonarListaViajeros(this.viajeros, copia);
-			copia.cintasAsignadas = new ArrayList<CintaRecogida>();
+			copia.cintasAsignadas = new ArrayList<>();
 			for (int i = 0; i < this.cintasAsignadas.size(); i++) {
 				CintaRecogida cintaOriginal = this.cintasAsignadas.get(i);
 				CintaRecogida cintaEnCopia = buscarCintaPorId(nuevasCintas, cintaOriginal.getIdentificador());

@@ -40,7 +40,7 @@ public abstract class CintaRecogida implements Identificable, Cloneable {
 		this.identificador = identificador.trim();
 		this.capacidadMaxima = capacidadMaxima;
 		this.maxMaletas = maxMaletas;
-		this.maletas = new ArrayList<Maleta>();
+		this.maletas = new ArrayList<>();
 		this.operativa = false;
 	}
 
@@ -62,7 +62,7 @@ public abstract class CintaRecogida implements Identificable, Cloneable {
 	}
 
 	private ArrayList<Maleta> clonarListaMaletas(ArrayList<Maleta> originales) {
-		ArrayList<Maleta> copia = new ArrayList<Maleta>();
+		ArrayList<Maleta> copia = new ArrayList<>();
 		for (int i = 0; i < originales.size(); i++) {
 			copia.add(originales.get(i).clone());
 		}

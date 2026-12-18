@@ -11,6 +11,7 @@ import java.util.ArrayList;
  * @author seraran
  */
 public class Viajero implements Identificable, Cloneable {
+	private static final String ERROR_MALETA_NULO = "La maleta no puede ser null.";
 	private static final String CREDENCIAL_CREAR_TARJETA = "J1M6Nv65_B1R8T3X";
 	private static final String CREDENCIAL_AUTORIZAR_EMBARQUE = "G1bR13l1_A7k2M9P";
 
@@ -49,7 +50,7 @@ public class Viajero implements Identificable, Cloneable {
 		this.nombre = nombre.trim();
 		this.apellidos = apellidos.trim();
 		this.maxMaletas = maxMaletas;
-		this.maletas = new ArrayList<Maleta>();
+		this.maletas = new ArrayList<>();
 		this.tarjetaEmbarque = null;
 		this.vueloAsignado = null;
 	}
@@ -75,7 +76,7 @@ public class Viajero implements Identificable, Cloneable {
 	}
 
 	private ArrayList<Maleta> clonarListaMaletas(ArrayList<Maleta> originales) {
-		ArrayList<Maleta> copia = new ArrayList<Maleta>();
+		ArrayList<Maleta> copia = new ArrayList<>();
 		for (int i = 0; i < originales.size(); i++) {
 			copia.add(originales.get(i).clone());
 		}
@@ -194,7 +195,7 @@ public class Viajero implements Identificable, Cloneable {
 	 */
 	public void facturarMaleta(Maleta maleta) {
 		if (maleta == null) {
-			throw new IllegalArgumentException("La maleta no puede ser null.");
+			throw new IllegalArgumentException(ERROR_MALETA_NULO);
 		}
 		if (isEmbarcado()) {
 			throw new IllegalStateException("No se puede facturar equipaje después de embarcar.");
@@ -228,7 +229,7 @@ public class Viajero implements Identificable, Cloneable {
 	 */
 	public boolean tieneMaletaFacturada(Maleta maleta) {
 		if (maleta == null) {
-			throw new IllegalArgumentException("La maleta no puede ser null.");
+			throw new IllegalArgumentException(ERROR_MALETA_NULO);
 		}
 		return buscarMaleta(maleta.getIdentificador()) != null;
 	}
@@ -248,7 +249,7 @@ public class Viajero implements Identificable, Cloneable {
 			throw new IllegalArgumentException("La cinta de recogida no puede ser null.");
 		}
 		if (maleta == null) {
-			throw new IllegalArgumentException("La maleta no puede ser null.");
+			throw new IllegalArgumentException(ERROR_MALETA_NULO);
 		}
 		if (fechaHoraRecogida == null) {
 			throw new IllegalArgumentException("La fecha y hora de recogida no puede ser null.");

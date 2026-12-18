@@ -7,6 +7,7 @@ package uva.poo.practica2;
  * @author seraran
  */
 public class AvionRegional extends Avion {
+	private static final String PREFIJO_ERROR_LIMITE = "Un avión regional no puede superar ";
 	/** Distancia máxima exclusiva en kilómetros que puede cubrir un avión regional. */
 	public static final double DISTANCIA_MAXIMA_KM = 800.0;
 	/** Longitud máxima exclusiva en metros de pista corta para un avión regional. */
@@ -40,15 +41,15 @@ public class AvionRegional extends Avion {
 		}
 		if (totalPlazas > CAPACIDAD_MAXIMA_PASAJEROS) {
 			throw new IllegalArgumentException(
-					"Un avión regional no puede superar " + CAPACIDAD_MAXIMA_PASAJEROS + " pasajeros.");
+					PREFIJO_ERROR_LIMITE + CAPACIDAD_MAXIMA_PASAJEROS + " pasajeros.");
 		}
 		if (equipajeMaxKg > EQUIPAJE_MAXIMO_KG) {
 			throw new IllegalArgumentException(
-					"Un avión regional no puede superar " + EQUIPAJE_MAXIMO_KG + " kg de equipaje.");
+					PREFIJO_ERROR_LIMITE + EQUIPAJE_MAXIMO_KG + " kg de equipaje.");
 		}
 		if (maxMaletas > MAX_MALETAS_PERMITIDAS) {
 			throw new IllegalArgumentException(
-					"Un avión regional no puede superar " + MAX_MALETAS_PERMITIDAS + " maletas.");
+					PREFIJO_ERROR_LIMITE + MAX_MALETAS_PERMITIDAS + " maletas.");
 		}
 		if (longitudPistaNecesaria >= LONGITUD_PISTA_MAXIMA_M) {
 			throw new IllegalArgumentException(

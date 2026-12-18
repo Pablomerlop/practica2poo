@@ -4,6 +4,7 @@ import es.uva.inf.poo.maps.GPSCoordinate;
 import fabricante.externo.tarjeta.TarjetaEmbarque;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 /**
  * Clase abstracta que representa un aeropuerto, sus pistas y la gestión de sus vuelos y cintas de recogida.
@@ -12,6 +13,9 @@ import java.util.ArrayList;
  * @author seraran
  */
 public abstract class Aeropuerto implements Identificable, Cloneable {
+	private static final String ERROR_VUELO_NO_ENCONTRADO = "Vuelo no encontrado.";
+	private static final String ERROR_CINTA_NO_ENCONTRADA = "Cinta no encontrada.";
+	private static final String ERROR_ID_NULO = "El identificador buscado no puede ser null.";
 	private static final int LONGITUD_IATA = 3;
 	private static final String CREDENCIAL_CREAR_TARJETA = "J1M6Nv65_B1R8T3X";
 	private static final String CREDENCIAL_AUTORIZAR_EMBARQUE = "G1bR13l1_A7k2M9P";
@@ -62,9 +66,9 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		this.pais = pais.trim();
 		this.longitudesPistas = copiarArrayDoubles(longitudesPistas);
 		this.maxVuelos = maxVuelos;
-		this.vuelos = new ArrayList<Vuelo>();
+		this.vuelos = new ArrayList<>();
 		this.maxCintas = maxCintas;
-		this.cintas = new ArrayList<CintaRecogida>();
+		this.cintas = new ArrayList<>();
 	}
 
 	/**
@@ -118,15 +122,12 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	}
 
 	private double[] copiarArrayDoubles(double[] original) {
-		double[] copia = new double[original.length];
-		for (int i = 0; i < original.length; i++) {
-			copia[i] = original[i];
-		}
-		return copia;
+		return Arrays.copyOf(original, original.length);
 	}
 
+
 	private ArrayList<CintaRecogida> clonarListaCintas(ArrayList<CintaRecogida> originales) {
-		ArrayList<CintaRecogida> copia = new ArrayList<CintaRecogida>();
+		ArrayList<CintaRecogida> copia = new ArrayList<>();
 		for (int i = 0; i < originales.size(); i++) {
 			copia.add(originales.get(i).clone());
 		}
@@ -135,7 +136,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 
 	private ArrayList<Vuelo> clonarListaVuelos(Aeropuerto aeropuertoOriginal, ArrayList<Vuelo> originales,
 			Aeropuerto nuevoAeropuerto, ArrayList<CintaRecogida> nuevasCintas) {
-		ArrayList<Vuelo> copia = new ArrayList<Vuelo>();
+		ArrayList<Vuelo> copia = new ArrayList<>();
 		for (int i = 0; i < originales.size(); i++) {
 			copia.add(originales.get(i).clonarParaAeropuerto(aeropuertoOriginal, nuevoAeropuerto, nuevasCintas));
 		}
@@ -309,7 +310,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @throws IllegalArgumentException cuando el código es null o no corresponde a ningún vuelo registrado
 	 */
 	public void eliminarVuelo(String identificadorVuelo) {
-		eliminarElemento(this.vuelos, identificadorVuelo, "Vuelo no encontrado.");
+		eliminarElemento(this.vuelos, identificadorVuelo, ERROR_VUELO_NO_ENCONTRADO);
 	}
 
 	/**
@@ -320,7 +321,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @throws IllegalArgumentException cuando idVuelo == null o el vuelo no existe
 	 */
 	public Vuelo getVuelo(String idVuelo) {
-		return buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.").clone();
+		return buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO).clone();
 	}
 
 	/**
@@ -344,7 +345,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @throws IllegalStateException cuando el vuelo ya está cancelado o ya ha despegado
 	 */
 	public void cancelarVuelo(String idVuelo) {
-		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
 		vuelo.cancelar();
 	}
 
@@ -357,7 +358,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @throws IllegalStateException cuando el vuelo está cancelado o ya ha despegado
 	 */
 	public void registrarDespegueVuelo(String idVuelo, LocalDateTime fechaHoraReal) {
-		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
 		vuelo.registrarDespegue(fechaHoraReal);
 	}
 
@@ -383,7 +384,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		if (viajero == null) {
 			throw new IllegalArgumentException("El viajero no puede ser null.");
 		}
-		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
 		vuelo.addViajero(viajero);
 		if (!viajero.tieneTarjetaEmbarque()) {
 			viajero.asignarTarjetaEmbarque(emitirNuevaTarjetaEmbarque());
@@ -404,7 +405,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		if (tarjetas == null) {
 			throw new IllegalArgumentException("El array de tarjetas no puede ser null.");
 		}
-		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
 		if (vuelo.isCancelado()) {
 			throw new IllegalStateException("No se puede realizar el embarque de un vuelo cancelado.");
 		}
@@ -434,7 +435,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * o algún pasajero ya había embarcado
 	 */
 	public void realizarEmbarque(String idVuelo) {
-		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
 		if (vuelo.isCancelado()) {
 			throw new IllegalStateException("No se puede realizar el embarque de un vuelo cancelado.");
 		}
@@ -457,7 +458,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @return array con copias independientes de los vuelos operativos
 	 */
 	public Vuelo[] obtenerVuelosOperativos() {
-		ArrayList<Vuelo> operativos = new ArrayList<Vuelo>();
+		ArrayList<Vuelo> operativos = new ArrayList<>();
 		for (int i = 0; i < this.vuelos.size(); i++) {
 			if (this.vuelos.get(i).isOperativo()) {
 				operativos.add(this.vuelos.get(i).clone());
@@ -477,7 +478,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		if (horaActual == null) {
 			throw new IllegalArgumentException("La hora actual no puede ser null.");
 		}
-		ArrayList<Vuelo> retrasados = new ArrayList<Vuelo>();
+		ArrayList<Vuelo> retrasados = new ArrayList<>();
 		for (int i = 0; i < this.vuelos.size(); i++) {
 			if (this.vuelos.get(i).isRetrasado(horaActual)) {
 				retrasados.add(this.vuelos.get(i).clone());
@@ -492,7 +493,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @return array con copias independientes de los vuelos cancelados
 	 */
 	public Vuelo[] obtenerVuelosCancelados() {
-		ArrayList<Vuelo> cancelados = new ArrayList<Vuelo>();
+		ArrayList<Vuelo> cancelados = new ArrayList<>();
 		for (int i = 0; i < this.vuelos.size(); i++) {
 			if (this.vuelos.get(i).isCancelado()) {
 				cancelados.add(this.vuelos.get(i).clone());
@@ -533,14 +534,14 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @throws IllegalStateException cuando la cinta tiene equipaje sin recoger o está asignada a un vuelo operativo
 	 */
 	public void eliminarCinta(String idCinta) {
-		CintaRecogida cinta = buscarElemento(this.cintas, idCinta, "Cinta no encontrada.");
+		CintaRecogida cinta = buscarElemento(this.cintas, idCinta, ERROR_CINTA_NO_ENCONTRADA);
 		if (cinta.tieneEquipajePendiente()) {
 			throw new IllegalStateException("No se puede eliminar una cinta con equipaje pendiente de recoger.");
 		}
 		if (estaCintaAsignadaAVueloActivo(cinta, null)) {
 			throw new IllegalStateException("No se puede eliminar una cinta asignada a un vuelo operativo.");
 		}
-		eliminarElemento(this.cintas, idCinta, "Cinta no encontrada.");
+		eliminarElemento(this.cintas, idCinta, ERROR_CINTA_NO_ENCONTRADA);
 	}
 
 	/**
@@ -551,7 +552,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @throws IllegalArgumentException cuando idCinta == null o la cinta no existe
 	 */
 	public CintaRecogida getCinta(String idCinta) {
-		return buscarElemento(this.cintas, idCinta, "Cinta no encontrada.").clone();
+		return buscarElemento(this.cintas, idCinta, ERROR_CINTA_NO_ENCONTRADA).clone();
 	}
 
 	/**
@@ -562,7 +563,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @throws IllegalArgumentException cuando idCinta == null o la cinta no existe
 	 */
 	public void setCintaOperativa(String idCinta, boolean operativa) {
-		CintaRecogida cinta = buscarElemento(this.cintas, idCinta, "Cinta no encontrada.");
+		CintaRecogida cinta = buscarElemento(this.cintas, idCinta, ERROR_CINTA_NO_ENCONTRADA);
 		cinta.setOperativa(operativa);
 	}
 
@@ -580,7 +581,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		if (cinta == null) {
 			throw new IllegalArgumentException("La cinta no puede ser null.");
 		}
-		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
 		CintaRecogida cintaInterna = buscarElemento(
 				this.cintas, cinta.getIdentificador(), "La cinta no pertenece al aeropuerto.");
 		if (estaCintaAsignadaAVueloActivo(cintaInterna, vuelo)) {
@@ -607,7 +608,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @throws IllegalStateException cuando el vuelo no puede descargar su equipaje en la cinta
 	 */
 	public void descargarEquipajeDeVuelo(String idVuelo) {
-		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, "Vuelo no encontrado.");
+		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
 		vuelo.descargarEquipajeEnCinta();
 	}
 
@@ -617,7 +618,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @return array con copias independientes de las cintas operativas
 	 */
 	public CintaRecogida[] consultarCintasOperativas() {
-		ArrayList<CintaRecogida> operativas = new ArrayList<CintaRecogida>();
+		ArrayList<CintaRecogida> operativas = new ArrayList<>();
 		for (int i = 0; i < this.cintas.size(); i++) {
 			if (this.cintas.get(i).isOperativa()) {
 				operativas.add(this.cintas.get(i).clone());
@@ -632,7 +633,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * @return array con copias independientes de las cintas que contienen equipaje sin recoger
 	 */
 	public CintaRecogida[] consultarCintasConEquipajePendiente() {
-		ArrayList<CintaRecogida> pendientes = new ArrayList<CintaRecogida>();
+		ArrayList<CintaRecogida> pendientes = new ArrayList<>();
 		for (int i = 0; i < this.cintas.size(); i++) {
 			if (this.cintas.get(i).tieneEquipajePendiente()) {
 				pendientes.add(this.cintas.get(i).clone());
@@ -656,7 +657,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 
 	private <E extends Identificable> boolean existeElemento(ArrayList<E> lista, String idBuscado) {
 		if (idBuscado == null) {
-			throw new IllegalArgumentException("El identificador buscado no puede ser null.");
+			throw new IllegalArgumentException(ERROR_ID_NULO);
 		}
 		for (int i = 0; i < lista.size(); i++) {
 			if (lista.get(i).getIdentificador().equals(idBuscado)) {
@@ -668,7 +669,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 
 	private <E extends Identificable> E buscarElemento(ArrayList<E> lista, String idBuscado, String mensajeError) {
 		if (idBuscado == null) {
-			throw new IllegalArgumentException("El identificador buscado no puede ser null.");
+			throw new IllegalArgumentException(ERROR_ID_NULO);
 		}
 		for (int i = 0; i < lista.size(); i++) {
 			E actual = lista.get(i);
@@ -682,7 +683,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	private <E extends Identificable> void eliminarElemento(
 			ArrayList<E> lista, String idBuscado, String mensajeError) {
 		if (idBuscado == null) {
-			throw new IllegalArgumentException("El identificador buscado no puede ser null.");
+			throw new IllegalArgumentException(ERROR_ID_NULO);
 		}
 		for (int i = 0; i < lista.size(); i++) {
 			if (lista.get(i).getIdentificador().equals(idBuscado)) {
@@ -713,8 +714,8 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		try {
 			Aeropuerto copia = (Aeropuerto) super.clone();
 			copia.longitudesPistas = copiarArrayDoubles(this.longitudesPistas);
-			copia.vuelos = new ArrayList<Vuelo>();
-			copia.cintas = new ArrayList<CintaRecogida>();
+			copia.vuelos = new ArrayList<>();
+			copia.cintas = new ArrayList<>();
 			return copia;
 		} catch (CloneNotSupportedException e) {
 			throw new AssertionError(e);

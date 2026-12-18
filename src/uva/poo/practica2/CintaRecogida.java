@@ -1,22 +1,23 @@
-package uva.poo.practica1;
+package uva.poo.practica2;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 /**
- * Implementación de un tipo de dato que representa una cinta de recogida de equipajes.
+ * Clase abstracta que representa una cinta de recogida de equipajes.
  * 
  * @author pablmer
  * @author seraran
  */
-public class CintaRecogida implements Identificable {
+public abstract class CintaRecogida implements Identificable, Cloneable {
 	private static final double EPSILON = 1e-9;
 
 	private String identificador;
 	private double capacidadMaxima;
-	private Maleta[] maletas;
-	private int numMaletas;
+	private int maxMaletas;
+	private ArrayList<Maleta> maletas;
 	private boolean operativa;
-	
+
 	/**
 	 * Inicialización de una cinta de recogida indicando su identificador, peso máximo y límite de bultos.
 	 * 
@@ -26,7 +27,7 @@ public class CintaRecogida implements Identificable {
 	 * @throws IllegalArgumentException cuando identificador es null o vacío
 	 * @throws IllegalArgumentException cuando capacidadMaxima <= 0 o maxMaletas <= 0
 	 */
-	public CintaRecogida(String identificador, double capacidadMaxima, int maxMaletas) {
+	protected CintaRecogida(String identificador, double capacidadMaxima, int maxMaletas) {
 		if (identificador == null || identificador.trim().isEmpty()) {
 			throw new IllegalArgumentException("El identificador de la cinta no puede ser nulo ni vacío.");
 		}
@@ -38,16 +39,41 @@ public class CintaRecogida implements Identificable {
 		}
 		this.identificador = identificador.trim();
 		this.capacidadMaxima = capacidadMaxima;
-		this.maletas = new Maleta[maxMaletas];
-		this.numMaletas = 0;
+		this.maxMaletas = maxMaletas;
+		this.maletas = new ArrayList<Maleta>();
 		this.operativa = false;
+	}
+
+	/**
+	 * Constructor copia que crea una cinta de recogida con copia profunda de las maletas depositadas.
+	 * 
+	 * @param otra cinta de recogida a copiar
+	 * @throws IllegalArgumentException cuando otra == null
+	 */
+	protected CintaRecogida(CintaRecogida otra) {
+		if (otra == null) {
+			throw new IllegalArgumentException("La cinta a copiar no puede ser null.");
+		}
+		this.identificador = otra.identificador;
+		this.capacidadMaxima = otra.capacidadMaxima;
+		this.maxMaletas = otra.maxMaletas;
+		this.maletas = clonarListaMaletas(otra.maletas);
+		this.operativa = otra.operativa;
+	}
+
+	private ArrayList<Maleta> clonarListaMaletas(ArrayList<Maleta> originales) {
+		ArrayList<Maleta> copia = new ArrayList<Maleta>();
+		for (int i = 0; i < originales.size(); i++) {
+			copia.add(originales.get(i).clone());
+		}
+		return copia;
 	}
 
 	@Override
 	public String getIdentificador() {
 		return this.identificador;
 	}
-	
+
 	/**
 	 * Consulta la capacidad máxima de peso de la cinta en kilogramos.
 	 * 
@@ -56,7 +82,7 @@ public class CintaRecogida implements Identificable {
 	public double getCapacidadMaxima() {
 		return this.capacidadMaxima;
 	}
-	
+
 	/**
 	 * Consulta el peso acumulado actual de las maletas depositadas en la cinta.
 	 * 
@@ -64,12 +90,12 @@ public class CintaRecogida implements Identificable {
 	 */
 	public double getPesoAcumulado() {
 		double sumaPesos = 0.0;
-		for (int i = 0; i < this.numMaletas; i++) {
-			sumaPesos += this.maletas[i].getPeso();
+		for (int i = 0; i < this.maletas.size(); i++) {
+			sumaPesos += this.maletas.get(i).getPeso();
 		}
 		return sumaPesos;
 	}
-	
+
 	/**
 	 * Consulta la capacidad de peso libre disponible en la cinta en kilogramos.
 	 * 
@@ -78,27 +104,27 @@ public class CintaRecogida implements Identificable {
 	public double getCapacidadLibre() {
 		double libre = this.capacidadMaxima - getPesoAcumulado();
 		if (libre < 0.0) {
-			return 0.0;
-		}
-		return libre;
+	        return 0.0;
+	    }
+	    return libre;
 	}
-	
+
 	/**
 	 * Consulta el número máximo de maletas que admite la cinta.
 	 * 
 	 * @return número máximo de maletas
 	 */
 	public int getMaxMaletas() {
-		return this.maletas.length;
+		return this.maxMaletas;
 	}
-	
+
 	/**
 	 * Consulta el número de maletas depositadas actualmente en la cinta.
 	 * 
 	 * @return cantidad de maletas en la cinta
 	 */
 	public int getNumMaletas() {
-		return this.numMaletas;
+		return this.maletas.size();
 	}
 
 	/**
@@ -107,7 +133,7 @@ public class CintaRecogida implements Identificable {
 	 * @return número de huecos disponibles
 	 */
 	public int getHuecosLibres() {
-		return this.maletas.length - this.numMaletas;
+		return this.maxMaletas - this.maletas.size();
 	}
 
 	/**
@@ -129,6 +155,25 @@ public class CintaRecogida implements Identificable {
 	}
 
 	/**
+	 * Indica si la cinta está preparada para equipajes especiales.
+	 * Las subclases deben indicar si la cinta es de tipo especial o convencional.
+	 * 
+	 * @return true si es una cinta especial; false en caso contrario
+	 */
+	public abstract boolean esEspecial();
+
+	/**
+	 * Comprueba si esta cinta admite una maleta según el tipo de equipaje.
+	 * Las subclases deben validar que el parámetro no sea null y decidir la compatibilidad
+	 * mediante los métodos polimórficos de la maleta.
+	 * 
+	 * @param maleta maleta a evaluar
+	 * @return true si la cinta admite la maleta; false en caso contrario
+	 * @throws IllegalArgumentException cuando maleta == null
+	 */
+	public abstract boolean admiteMaleta(Maleta maleta);
+
+	/**
 	 * Comprueba si una maleta concreta se encuentra actualmente en la cinta.
 	 * 
 	 * @param maleta maleta a buscar
@@ -139,20 +184,24 @@ public class CintaRecogida implements Identificable {
 		if (maleta == null) {
 			throw new IllegalArgumentException("La maleta a consultar no puede ser null.");
 		}
-		for (int i = 0; i < this.numMaletas; i++) {
-			if (this.maletas[i].equals(maleta)) {
-				return true;
+		return buscarIndiceMaleta(maleta.getIdentificador()) != -1;
+	}
+
+	private int buscarIndiceMaleta(String idMaleta) {
+		for (int i = 0; i < this.maletas.size(); i++) {
+			if (this.maletas.get(i).getIdentificador().equals(idMaleta)) {
+				return i;
 			}
 		}
-		return false;
+		return -1;
 	}
 
 	/**
 	 * Deposita una maleta en la cinta de recogida.
 	 * 
 	 * @param maleta maleta a depositar
-	 * @throws IllegalArgumentException cuando maleta == null, ya está en la cinta
-	 * o su peso supera getCapacidadLibre()
+	 * @throws IllegalArgumentException cuando maleta == null, no es admitida por este tipo de cinta,
+	 * ya está en la cinta o su peso supera getCapacidadLibre()
 	 * @throws IllegalStateException cuando la cinta no está operativa, está llena de bultos
 	 * o la maleta ya fue recogida
 	 */
@@ -163,20 +212,22 @@ public class CintaRecogida implements Identificable {
 		if (!this.operativa) {
 			throw new IllegalStateException("La cinta no está operativa.");
 		}
+		if (!admiteMaleta(maleta)) {
+			throw new IllegalArgumentException("Esta cinta no admite el tipo de equipaje indicado.");
+		}
 		if (maleta.isRecogida()) {
 			throw new IllegalStateException("No se puede depositar en la cinta una maleta ya recogida.");
 		}
 		if (contieneMaleta(maleta)) {
 			throw new IllegalArgumentException("La maleta ya se encuentra en la cinta.");
 		}
-		if (this.numMaletas >= this.maletas.length) {
+		if (this.maletas.size() >= this.maxMaletas) {
 			throw new IllegalStateException("No caben más maletas en la cinta.");
 		}
 		if (maleta.getPeso() > getCapacidadLibre() + EPSILON) {
 			throw new IllegalArgumentException("No hay capacidad libre suficiente.");
 		}
-		this.maletas[this.numMaletas] = maleta;
-		this.numMaletas++;
+		this.maletas.add(maleta);
 	}
 
 	/**
@@ -195,26 +246,18 @@ public class CintaRecogida implements Identificable {
 		if (fechaHoraRecogida == null) {
 			throw new IllegalArgumentException("La fecha y hora de recogida no puede ser null.");
 		}
-		if (this.numMaletas == 0) {
+		if (this.maletas.isEmpty()) {
 			throw new IllegalStateException("No queda equipaje en la cinta.");
 		}
-		int posicion = -1;
-		int i = 0;
-		while (i < this.numMaletas && posicion == -1) {
-			if (this.maletas[i].equals(maleta)) {
-				posicion = i;
-			}
-			i++;
-		}
-		if (posicion == -1) {
+		int indice = buscarIndiceMaleta(maleta.getIdentificador());
+		if (indice == -1) {
 			throw new IllegalArgumentException("La maleta indicada no se encuentra en la cinta.");
 		}
-		for (int j = posicion; j < this.numMaletas - 1; j++) {
-			this.maletas[j] = this.maletas[j + 1];
+		Maleta maletaInterna = this.maletas.remove(indice);
+		maletaInterna.registrarRecogida(fechaHoraRecogida);
+		if (maleta != maletaInterna && !maleta.isRecogida()) {
+			maleta.registrarRecogida(fechaHoraRecogida);
 		}
-		this.maletas[this.numMaletas - 1] = null;
-		this.numMaletas--;
-		maleta.registrarRecogida(fechaHoraRecogida);
 	}
 
 	/**
@@ -223,20 +266,36 @@ public class CintaRecogida implements Identificable {
 	 * @return true si hay al menos una maleta; false en caso contrario
 	 */
 	public boolean tieneEquipajePendiente() {
-		return this.numMaletas > 0;
+		return !this.maletas.isEmpty();
 	}
 
 	/**
 	 * Consulta las maletas depositadas actualmente en la cinta.
 	 * 
-	 * @return array con las maletas presentes en la cinta
+	 * @return array con copias independientes de las maletas presentes en la cinta
 	 */
 	public Maleta[] getMaletas() {
-		Maleta[] maletasCopia = new Maleta[this.numMaletas];
-		for (int i = 0; i < this.numMaletas; i++) {
-			maletasCopia[i] = this.maletas[i];
+		Maleta[] copia = new Maleta[this.maletas.size()];
+		for (int i = 0; i < this.maletas.size(); i++) {
+			copia[i] = this.maletas.get(i).clone();
 		}
-		return maletasCopia;
+		return copia;
+	}
+
+	/**
+	 * Crea y devuelve una copia profunda de la cinta de recogida y sus maletas.
+	 * 
+	 * @return copia profunda de la cinta de recogida
+	 */
+	@Override
+	public CintaRecogida clone() {
+		try {
+			CintaRecogida copia = (CintaRecogida) super.clone();
+			copia.maletas = clonarListaMaletas(this.maletas);
+			return copia;
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError(e);
+		}
 	}
 
 	@Override
@@ -252,13 +311,8 @@ public class CintaRecogida implements Identificable {
 	}
 
 	@Override
-	public int hashCode() {
-		return 31 + this.identificador.hashCode();
-	}
-
-	@Override
 	public String toString() {
 		return "CintaRecogida [id=" + this.identificador + ", operativa=" + this.operativa
-				+ ", maletas=" + this.numMaletas + "/" + this.maletas.length + "]";
+				+ ", maletas=" + getNumMaletas() + "/" + this.maxMaletas + "]";
 	}
 }

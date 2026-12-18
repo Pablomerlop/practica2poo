@@ -1,12 +1,12 @@
-package uva.poo.practica1;
+package uva.poo.practica2;
 
 /**
- * Implementación de un tipo de dato que representa un avión y su configuración de capacidad.
+ * Clase abstracta que representa un avión, su configuración de capacidad y sus requisitos operativos.
  * 
  * @author pablmer
  * @author seraran
  */
-public class Avion implements Identificable {
+public abstract class Avion implements Identificable, Cloneable {
 	private String matricula;
 	private String modelo;
 	private int plazasPrimera;
@@ -15,9 +15,11 @@ public class Avion implements Identificable {
 	private int capacidadMaximaPasajeros;
 	private int maxMaletas;
 	private double equipajeMaxKg;
-	
+	private double longitudPistaNecesaria;
+
 	/**
-	 * Inicialización de un avión indicando sus datos identificativos, plazas por clase y capacidad de bodega.
+	 * Inicialización de un avión indicando sus datos identificativos, plazas por clase, capacidad de bodega
+	 * y longitud mínima de pista necesaria.
 	 * 
 	 * @param matricula matrícula única del avión
 	 * @param modelo modelo del avión
@@ -26,12 +28,13 @@ public class Avion implements Identificable {
 	 * @param plazasTurista número de plazas en clase turista
 	 * @param equipajeMaxKg peso máximo de equipaje admitido en kilogramos
 	 * @param maxMaletas número máximo de maletas o bultos admitidos
+	 * @param longitudPistaNecesaria longitud mínima de pista requerida en metros
 	 * @throws IllegalArgumentException cuando matrícula o modelo son null o cadenas vacías
-	 * @throws IllegalArgumentException cuando alguna clase tiene plazas negativas o la suma total es menor o igual a cero
-	 * @throws IllegalArgumentException cuando equipajeMaxKg <= 0 o maxMaletas < 0
+	 * @throws IllegalArgumentException cuando alguna clase tiene plazas negativas
+	 * @throws IllegalArgumentException cuando equipajeMaxKg o longitudPistaNecesaria son menores o iguales que cero, o maxMaletas es negativo
 	 */
-	public Avion(String matricula, String modelo, int plazasPrimera, int plazasBusiness,
-			int plazasTurista, double equipajeMaxKg, int maxMaletas) {
+	protected Avion(String matricula, String modelo, int plazasPrimera, int plazasBusiness,
+			int plazasTurista, double equipajeMaxKg, int maxMaletas, double longitudPistaNecesaria) {
 		if (matricula == null || matricula.trim().isEmpty()) {
 			throw new IllegalArgumentException("La matrícula no puede ser nula ni vacía.");
 		}
@@ -41,16 +44,15 @@ public class Avion implements Identificable {
 		if (plazasPrimera < 0 || plazasBusiness < 0 || plazasTurista < 0) {
 			throw new IllegalArgumentException("El número de plazas por clase no puede ser negativo.");
 		}
-		if (plazasPrimera + plazasBusiness + plazasTurista <= 0) {
-			throw new IllegalArgumentException("El avión debe tener al menos una plaza.");
-		}
 		if (equipajeMaxKg <= 0) {
 			throw new IllegalArgumentException("La capacidad máxima de equipaje debe ser positiva.");
 		}
 		if (maxMaletas < 0) {
 			throw new IllegalArgumentException("El número máximo de maletas no puede ser negativo.");
 		}
-		
+		if (longitudPistaNecesaria <= 0) {
+			throw new IllegalArgumentException("La longitud de pista necesaria debe ser mayor que cero.");
+		}
 		this.matricula = matricula.trim();
 		this.modelo = modelo.trim();
 		this.plazasPrimera = plazasPrimera;
@@ -59,13 +61,35 @@ public class Avion implements Identificable {
 		this.capacidadMaximaPasajeros = plazasPrimera + plazasBusiness + plazasTurista;
 		this.equipajeMaxKg = equipajeMaxKg;
 		this.maxMaletas = maxMaletas;
+		this.longitudPistaNecesaria = longitudPistaNecesaria;
 	}
-	
+
+	/**
+	 * Constructor copia que crea un avión con el mismo estado que el avión indicado.
+	 * 
+	 * @param otro avión a copiar
+	 * @throws IllegalArgumentException cuando otro == null
+	 */
+	protected Avion(Avion otro) {
+		if (otro == null) {
+			throw new IllegalArgumentException("El avión a copiar no puede ser null.");
+		}
+		this.matricula = otro.matricula;
+		this.modelo = otro.modelo;
+		this.plazasPrimera = otro.plazasPrimera;
+		this.plazasBusiness = otro.plazasBusiness;
+		this.plazasTurista = otro.plazasTurista;
+		this.capacidadMaximaPasajeros = otro.capacidadMaximaPasajeros;
+		this.equipajeMaxKg = otro.equipajeMaxKg;
+		this.maxMaletas = otro.maxMaletas;
+		this.longitudPistaNecesaria = otro.longitudPistaNecesaria;
+	}
+
 	@Override
 	public String getIdentificador() {
 		return this.matricula;
 	}
-	
+
 	/**
 	 * Consulta la matrícula del avión.
 	 * 
@@ -74,7 +98,7 @@ public class Avion implements Identificable {
 	public String getMatricula() {
 		return this.matricula;
 	}
-	
+
 	/**
 	 * Consulta el modelo del avión.
 	 * 
@@ -83,7 +107,7 @@ public class Avion implements Identificable {
 	public String getModelo() {
 		return this.modelo;
 	}
-	
+
 	/**
 	 * Consulta el número actual de plazas de primera clase.
 	 * 
@@ -92,7 +116,7 @@ public class Avion implements Identificable {
 	public int getPlazasPrimera() {
 		return this.plazasPrimera;
 	}
-	
+
 	/**
 	 * Consulta el número actual de plazas de clase business.
 	 * 
@@ -101,7 +125,7 @@ public class Avion implements Identificable {
 	public int getPlazasBusiness() {
 		return this.plazasBusiness;
 	}
-	
+
 	/**
 	 * Consulta el número actual de plazas de clase turista.
 	 * 
@@ -110,7 +134,7 @@ public class Avion implements Identificable {
 	public int getPlazasTurista() {
 		return this.plazasTurista;
 	}
-	
+
 	/**
 	 * Consulta la suma actual de plazas configuradas entre las tres clases.
 	 * 
@@ -119,7 +143,7 @@ public class Avion implements Identificable {
 	public int getPlazasTotales() {
 		return this.plazasPrimera + this.plazasBusiness + this.plazasTurista;
 	}
-	
+
 	/**
 	 * Consulta el número máximo de pasajeros que puede transportar el avión.
 	 * 
@@ -128,7 +152,7 @@ public class Avion implements Identificable {
 	public int getCapacidadMaximaPasajeros() {
 		return this.capacidadMaximaPasajeros;
 	}
-	
+
 	/**
 	 * Consulta la capacidad máxima de equipaje en kilogramos.
 	 * 
@@ -137,7 +161,7 @@ public class Avion implements Identificable {
 	public double getEquipajeMaxKg() {
 		return this.equipajeMaxKg;
 	}
-	
+
 	/**
 	 * Consulta el número máximo de maletas o bultos que admite el avión.
 	 * 
@@ -146,34 +170,92 @@ public class Avion implements Identificable {
 	public int getMaxMaletas() {
 		return this.maxMaletas;
 	}
-	
+
 	/**
-	 * Modifica la distribución de plazas por clase sin superar la capacidad máxima del avión.
+	 * Consulta la longitud mínima de pista necesaria para operar el avión en metros.
+	 * 
+	 * @return longitud de pista necesaria en metros
+	 */
+	public double getLongitudPistaNecesaria() {
+		return this.longitudPistaNecesaria;
+	}
+
+	/**
+	 * Modifica la distribución de plazas por clase sin superar la capacidad máxima del avión
+	 * y respetando las restricciones de cada subtipo de avión.
 	 * 
 	 * @param nuevasPrimera nuevo número de plazas en primera clase
 	 * @param nuevasBusiness nuevo número de plazas en clase business
 	 * @param nuevasTurista nuevo número de plazas en clase turista
-	 * @throws IllegalArgumentException cuando algún valor es negativo, la suma es menor o igual a cero
-	 * o supera getCapacidadMaximaPasajeros()
+	 * @throws IllegalArgumentException cuando algún valor es negativo, supera getCapacidadMaximaPasajeros()
+	 * o incumple las restricciones propias del tipo de avión
 	 */
 	public void redistribuirPlazas(int nuevasPrimera, int nuevasBusiness, int nuevasTurista) {
 		if (nuevasPrimera < 0 || nuevasBusiness < 0 || nuevasTurista < 0) {
 			throw new IllegalArgumentException("Las plazas por clase no pueden ser negativas.");
 		}
-		
 		int nuevoTotal = nuevasPrimera + nuevasBusiness + nuevasTurista;
-		if (nuevoTotal <= 0) {
-			throw new IllegalArgumentException("El avión debe mantener al menos una plaza operativa.");
-		}
 		if (nuevoTotal > this.capacidadMaximaPasajeros) {
 			throw new IllegalArgumentException("La nueva distribución supera el máximo de plazas del avión.");
 		}
-		
+		validarDistribucionPlazasEspecifica(nuevasPrimera, nuevasBusiness, nuevasTurista);
 		this.plazasPrimera = nuevasPrimera;
 		this.plazasBusiness = nuevasBusiness;
 		this.plazasTurista = nuevasTurista;
 	}
-	
+
+	/**
+	 * Valida las restricciones de distribución de plazas específicas de cada subtipo de avión.
+	 * Las subclases deben lanzar IllegalArgumentException si la configuración no es válida.
+	 * 
+	 * @param nuevasPrimera nuevo número de plazas en primera clase
+	 * @param nuevasBusiness nuevo número de plazas en clase business
+	 * @param nuevasTurista nuevo número de plazas en clase turista
+	 * @throws IllegalArgumentException cuando la distribución infringe las reglas del subtipo de avión
+	 */
+	protected abstract void validarDistribucionPlazasEspecifica(
+			int nuevasPrimera, int nuevasBusiness, int nuevasTurista);
+
+	/**
+	 * Comprueba si el avión tiene autonomía para cubrir una distancia dada en kilómetros.
+	 * Las subclases deben validar que la distancia no sea negativa.
+	 * 
+	 * @param distanciaKm distancia del trayecto en kilómetros
+	 * @return true si el avión puede cubrir la distancia; false en caso contrario
+	 * @throws IllegalArgumentException cuando distanciaKm es negativa
+	 */
+	public abstract boolean puedeCubrirDistancia(double distanciaKm);
+
+	/**
+	 * Indica si se trata de un avión de carga.
+	 * Las subclases deben devolver true únicamente para aviones diseñados para transporte de carga.
+	 * 
+	 * @return true si es un avión de carga; false en caso contrario
+	 */
+	public abstract boolean esDeCarga();
+
+	/**
+	 * Indica si los vuelos operados por este avión necesitan cinta de recogida de equipajes.
+	 * Las subclases deben devolver false cuando el avión no utilice cintas de recogida.
+	 * 
+	 * @return true si necesita cinta de recogida; false en caso contrario
+	 */
+	public abstract boolean necesitaCintaRecogida();
+
+	/**
+	 * Crea y devuelve una copia independiente del avión.
+	 * 
+	 * @return copia profunda del avión
+	 */
+	@Override
+	public Avion clone() {
+		try {
+			return (Avion) super.clone();
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError(e);
+		}
+	}
+
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj) {
@@ -187,13 +269,9 @@ public class Avion implements Identificable {
 	}
 
 	@Override
-	public int hashCode() {
-		return 31 + this.matricula.hashCode();
-	}
-
-	@Override
 	public String toString() {
 		return "Avion [matricula=" + this.matricula + ", modelo=" + this.modelo
-				+ ", plazasActuales=" + getPlazasTotales() + "/" + this.capacidadMaximaPasajeros + "]";
+				+ ", plazasActuales=" + getPlazasTotales() + "/" + this.capacidadMaximaPasajeros
+				+ ", pistaNecesaria=" + this.longitudPistaNecesaria + " m]";
 	}
 }

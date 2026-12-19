@@ -86,22 +86,14 @@ public class AeropuertoRegional extends Aeropuerto {
 	}
 
 	@Override
-	public boolean admiteAvion(Avion avion) {
-		if (avion == null) {
-			throw new IllegalArgumentException("El avión no puede ser null.");
-		}
-		return !avion.esDeCarga() && avion.getLongitudPistaNecesaria() <= getLongitudPistaMaxima();
-	}
-
-	@Override
-	protected void validarAdmisionAvion(Avion avion) {
+	protected String obtenerMotivoRechazoAvion(Avion avion) {
 		if (avion.esDeCarga()) {
-			throw new IllegalArgumentException("El aeropuerto regional no admite aviones de carga.");
+			return "El aeropuerto regional no admite aviones de carga.";
 		}
 		if (avion.getLongitudPistaNecesaria() > getLongitudPistaMaxima()) {
-			throw new IllegalArgumentException(
-					"La longitud de pista necesaria del avión supera la pista máxima del aeropuerto regional.");
+			return "La longitud de pista necesaria del avión supera la pista máxima del aeropuerto regional.";
 		}
+		return null;
 	}
 
 	@Override
@@ -109,7 +101,7 @@ public class AeropuertoRegional extends Aeropuerto {
 		if (cinta == null) {
 			throw new IllegalArgumentException("La cinta no puede ser null.");
 		}
-		return !cinta.esEspecial();
+		return !cinta.requiereInfraestructuraEspecial();
 	}
 
 	@Override

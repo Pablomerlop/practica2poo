@@ -104,9 +104,9 @@ public abstract class CintaRecogida implements Identificable, Cloneable {
 	public double getCapacidadLibre() {
 		double libre = this.capacidadMaxima - getPesoAcumulado();
 		if (libre < 0.0) {
-	        return 0.0;
-	    }
-	    return libre;
+			return 0.0;
+		}
+		return libre;
 	}
 
 	/**
@@ -155,12 +155,11 @@ public abstract class CintaRecogida implements Identificable, Cloneable {
 	}
 
 	/**
-	 * Indica si la cinta está preparada para equipajes especiales.
-	 * Las subclases deben indicar si la cinta es de tipo especial o convencional.
+	 * Indica si la cinta requiere infraestructura especial en el aeropuerto para su instalación.
 	 * 
-	 * @return true si es una cinta especial; false en caso contrario
+	 * @return true si requiere infraestructura especial; false en caso contrario
 	 */
-	public abstract boolean esEspecial();
+	public abstract boolean requiereInfraestructuraEspecial();
 
 	/**
 	 * Comprueba si esta cinta admite una maleta según el tipo de equipaje.

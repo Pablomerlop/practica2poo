@@ -127,17 +127,17 @@ public class MaletaTest {
 
 	@Test
 	public void testMaletaEstandarNoEsEquipajeEspecial() {
-		assertFalse(maletaEstandar.esEquipajeEspecial());
+		assertFalse(maletaEstandar.requiereManipulacionEspecial());
 	}
 
 	@Test
 	public void testMaletaCabinaNoEsEquipajeEspecial() {
-		assertFalse(maletaCabina.esEquipajeEspecial());
+		assertFalse(maletaCabina.requiereManipulacionEspecial());
 	}
 
 	@Test
 	public void testEquipajeEspecialEsEquipajeEspecial() {
-		assertTrue(equipajeEspecial.esEquipajeEspecial());
+		assertTrue(equipajeEspecial.requiereManipulacionEspecial());
 	}
 
 	@Test

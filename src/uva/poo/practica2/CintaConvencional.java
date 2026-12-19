@@ -14,7 +14,8 @@ public class CintaConvencional extends CintaRecogida {
 	 * @param identificador código identificativo de la cinta
 	 * @param capacidadMaxima peso máximo soportado en kilogramos
 	 * @param maxMaletas número máximo de maletas simultáneas
-	 * @throws IllegalArgumentException cuando identificador es null o vacío, o las capacidades son menores o iguales que cero
+	 * @throws IllegalArgumentException cuando identificador es null o vacío,
+	 * o las capacidades son menores o iguales que cero
 	 */
 	public CintaConvencional(String identificador, double capacidadMaxima, int maxMaletas) {
 		super(identificador, capacidadMaxima, maxMaletas);
@@ -31,7 +32,7 @@ public class CintaConvencional extends CintaRecogida {
 	}
 
 	@Override
-	public boolean esEspecial() {
+	public boolean requiereInfraestructuraEspecial() {
 		return false;
 	}
 
@@ -40,7 +41,7 @@ public class CintaConvencional extends CintaRecogida {
 		if (maleta == null) {
 			throw new IllegalArgumentException("La maleta no puede ser null.");
 		}
-		return maleta.requiereCintaRecogida() && !maleta.esEquipajeEspecial();
+		return maleta.requiereCintaRecogida() && !maleta.requiereManipulacionEspecial();
 	}
 
 	/**

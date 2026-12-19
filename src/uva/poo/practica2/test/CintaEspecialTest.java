@@ -56,7 +56,7 @@ public class CintaEspecialTest {
 
 	@Test
 	public void testEsEspecialEsTrue() {
-		assertTrue(cinta.esEspecial());
+		assertTrue(cinta.requiereInfraestructuraEspecial());
 	}
 
 	@Test

@@ -404,6 +404,18 @@ public class VueloTest {
 		assertEquals(3, vueloCorto.getNumeroMaletasTotales());
 		assertEquals(2, vueloCorto.getNumeroMaletasBodega());
 	}
+	
+	@Test
+	public void testMaletaCabinaNoConsumePesoDeBodega() {
+		Avion avionPequeno = new AvionRegional("EC-PEQ", "ATR", 1, 2, 30.0, 2, 2000.0);
+		Vuelo vuelo = new Vuelo("PEQ01", avionPequeno, salida, llegadaDiurna, coordValladolid, coordMadrid);
+		Viajero viajero = new Viajero("111A", "Ana", "Gil", 3);
+		viajero.facturarMaleta(new MaletaEstandar("M1", 25.0, "50x40x20"));
+		viajero.facturarMaleta(new MaletaCabina("MC1", 8.0, "40x30x20"));
+		vuelo.addViajero(viajero);
+		assertEquals(25.0, vuelo.getPesoEquipajeBodega(), ERROR_ADMISIBLE);
+		assertEquals(33.0, vuelo.getPesoTotalEquipaje(), ERROR_ADMISIBLE);
+	}
 
 	@Test
 	public void testTieneCintaAsignadaInicialEsFalse() {

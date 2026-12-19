@@ -17,8 +17,8 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	private static final String ERROR_CINTA_NO_ENCONTRADA = "Cinta no encontrada.";
 	private static final String ERROR_ID_NULO = "El identificador buscado no puede ser null.";
 	private static final int LONGITUD_IATA = 3;
-	private static final String CREDENCIAL_CREAR_TARJETA = "J1M6Nv65_B1R8T3X";
-	private static final String CREDENCIAL_AUTORIZAR_EMBARQUE = "G1bR13l1_A7k2M9P";
+	static final String CREDENCIAL_CREAR_TARJETA = "J1M6Nv65_B1R8T3X";
+	static final String CREDENCIAL_AUTORIZAR_EMBARQUE = "G1bR13l1_A7k2M9P";
 
 	private String nombre;
 	private String codigoIATA;
@@ -236,22 +236,27 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 
 	/**
 	 * Comprueba si el aeropuerto admite un avión según sus características operativas y pistas.
-	 * Las subclases deben validar que avion no sea null y decidir sin comprobar tipos concretos.
 	 * 
 	 * @param avion avión a evaluar
 	 * @return true si el avión es admitido; false en caso contrario
 	 * @throws IllegalArgumentException cuando avion == null
 	 */
-	public abstract boolean admiteAvion(Avion avion);
+	public boolean admiteAvion(Avion avion) {
+		if (avion == null) {
+			throw new IllegalArgumentException("El avión no puede ser null.");
+		}
+		return obtenerMotivoRechazoAvion(avion) == null;
+	}
 
 	/**
-	 * Verifica la admisión de un avión y lanza una excepción indicando el motivo si es rechazado.
-	 * Las subclases deben garantizar que el rechazo coincida con admiteAvion(avion) == false.
+	 * Determina el motivo por el que este aeropuerto rechaza un avión dado.
+	 * Las subclases deben devolver null cuando el avión sea admitido o una descripción
+	 * del motivo en caso contrario.
 	 * 
-	 * @param avion avión a validar (no nulo)
-	 * @throws IllegalArgumentException cuando avion == null o el aeropuerto no admite dicho avión
+	 * @param avion avión a evaluar (no nulo)
+	 * @return mensaje con el motivo de rechazo, o null si el avión es admitido
 	 */
-	protected abstract void validarAdmisionAvion(Avion avion);
+	protected abstract String obtenerMotivoRechazoAvion(Avion avion);
 
 	/**
 	 * Comprueba si el aeropuerto admite instalar una cinta de recogida dada.
@@ -290,7 +295,12 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 				&& !vuelo.getPosicionLlegada().equals(this.coordenadas)) {
 			throw new IllegalArgumentException("El vuelo debe salir o llegar a las coordenadas de este aeropuerto.");
 		}
-		validarAdmisionAvion(vuelo.getAvionInterno());
+		
+		String motivoRechazo = obtenerMotivoRechazoAvion(vuelo.getAvionInterno());
+		if (motivoRechazo != null) {
+			throw new IllegalArgumentException(motivoRechazo);
+		}
+		
 		if (existeElemento(this.vuelos, vuelo.getIdentificador())) {
 			throw new IllegalArgumentException("Ya existe un vuelo con ese código en el aeropuerto.");
 		}
@@ -391,20 +401,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		}
 	}
 
-	/**
-	 * Realiza el embarque de todos los pasajeros de un vuelo con las tarjetas proporcionadas.
-	 * 
-	 * @param idVuelo código del vuelo a embarcar
-	 * @param tarjetas array de tarjetas de embarque correspondientes a los pasajeros
-	 * @throws IllegalArgumentException cuando algún argumento es null, el vuelo no existe,
-	 * la longitud de tarjetas no coincide con el número de pasajeros o alguna tarjeta es null
-	 * @throws IllegalStateException cuando el vuelo está cancelado, ya ha despegado
-	 * o algún pasajero ya había embarcado
-	 */
-	public void realizarEmbarque(String idVuelo, TarjetaEmbarque[] tarjetas) {
-		if (tarjetas == null) {
-			throw new IllegalArgumentException("El array de tarjetas no puede ser null.");
-		}
+	private Vuelo obtenerVueloParaEmbarque(String idVuelo) {
 		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
 		if (vuelo.isCancelado()) {
 			throw new IllegalStateException("No se puede realizar el embarque de un vuelo cancelado.");
@@ -412,6 +409,14 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		if (vuelo.isDespegado()) {
 			throw new IllegalStateException("El vuelo ya ha despegado.");
 		}
+		return vuelo;
+	}
+
+	public void realizarEmbarque(String idVuelo, TarjetaEmbarque[] tarjetas) {
+		if (tarjetas == null) {
+			throw new IllegalArgumentException("El array de tarjetas no puede ser null.");
+		}
+		Vuelo vuelo = obtenerVueloParaEmbarque(idVuelo);
 		ArrayList<Viajero> pasajeros = vuelo.getViajerosInternos();
 		if (pasajeros.size() != tarjetas.length) {
 			throw new IllegalArgumentException("Número de tarjetas no coincide con número de pasajeros.");
@@ -426,22 +431,8 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		}
 	}
 
-	/**
-	 * Realiza el embarque de todos los pasajeros asignados a un vuelo autorizando sus tarjetas.
-	 * 
-	 * @param idVuelo código del vuelo a embarcar
-	 * @throws IllegalArgumentException cuando idVuelo == null o el vuelo no existe
-	 * @throws IllegalStateException cuando el vuelo está cancelado, ya ha despegado
-	 * o algún pasajero ya había embarcado
-	 */
 	public void realizarEmbarque(String idVuelo) {
-		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
-		if (vuelo.isCancelado()) {
-			throw new IllegalStateException("No se puede realizar el embarque de un vuelo cancelado.");
-		}
-		if (vuelo.isDespegado()) {
-			throw new IllegalStateException("El vuelo ya ha despegado.");
-		}
+		Vuelo vuelo = obtenerVueloParaEmbarque(idVuelo);
 		ArrayList<Viajero> pasajeros = vuelo.getViajerosInternos();
 		for (int i = 0; i < pasajeros.size(); i++) {
 			Viajero pasajero = pasajeros.get(i);
@@ -567,15 +558,22 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		cinta.setOperativa(operativa);
 	}
 
+	private void validarVueloDeLlegada(Vuelo vuelo) {
+		if (!vuelo.getPosicionLlegada().equals(this.coordenadas)) {
+			throw new IllegalStateException(
+					"Solo se pueden gestionar cintas de recogida para vuelos que aterrizan en este aeropuerto.");
+		}
+	}
+
 	/**
-	 * Asigna una cinta de recogida del aeropuerto a un vuelo registrado.
+	 * Asigna una cinta de recogida del aeropuerto a un vuelo de llegada registrado.
 	 * 
 	 * @param idVuelo código del vuelo
 	 * @param cinta cinta de recogida a asignar
 	 * @throws IllegalArgumentException cuando algún argumento es null, el vuelo no existe
 	 * o la cinta no pertenece al aeropuerto
-	 * @throws IllegalStateException cuando el vuelo está cancelado, el avión del vuelo no necesita cinta,
-	 * la cinta no está operativa o ya está asignada a otro vuelo operativo
+	 * @throws IllegalStateException cuando el vuelo no aterriza en este aeropuerto, está cancelado,
+	 * el avión del vuelo no necesita cinta, la cinta no está operativa o sigue ocupada por otro vuelo
 	 */
 	public void asignarCintaAVuelo(String idVuelo, CintaRecogida cinta) {
 		if (cinta == null) {
@@ -584,6 +582,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
 		CintaRecogida cintaInterna = buscarElemento(
 				this.cintas, cinta.getIdentificador(), "La cinta no pertenece al aeropuerto.");
+		validarVueloDeLlegada(vuelo);
 		if (estaCintaAsignadaAVueloActivo(cintaInterna, vuelo)) {
 			throw new IllegalStateException("La cinta ya está asignada a otro vuelo operativo.");
 		}
@@ -593,7 +592,9 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	private boolean estaCintaAsignadaAVueloActivo(CintaRecogida cinta, Vuelo vueloExcluido) {
 		for (int i = 0; i < this.vuelos.size(); i++) {
 			Vuelo actual = this.vuelos.get(i);
-			if (actual != vueloExcluido && actual.isOperativo() && actual.tieneCintaAsignada(cinta)) {
+			if (actual != vueloExcluido && actual.isOperativo()
+					&& actual.tieneCintaAsignada(cinta)
+					&& (!actual.isEquipajeDescargado() || cinta.tieneEquipajePendiente())) {
 				return true;
 			}
 		}
@@ -601,14 +602,16 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	}
 
 	/**
-	 * Descarga el equipaje de un vuelo en la cinta de recogida que tiene asignada.
+	 * Descarga el equipaje de un vuelo de llegada en la cinta de recogida que tiene asignada.
 	 * 
 	 * @param idVuelo código del vuelo cuyo equipaje se descarga
 	 * @throws IllegalArgumentException cuando idVuelo == null o el vuelo no existe
-	 * @throws IllegalStateException cuando el vuelo no puede descargar su equipaje en la cinta
+	 * @throws IllegalStateException cuando el vuelo no aterriza en este aeropuerto
+	 * o no puede descargar su equipaje en la cinta
 	 */
 	public void descargarEquipajeDeVuelo(String idVuelo) {
 		Vuelo vuelo = buscarElemento(this.vuelos, idVuelo, ERROR_VUELO_NO_ENCONTRADO);
+		validarVueloDeLlegada(vuelo);
 		vuelo.descargarEquipajeEnCinta();
 	}
 
@@ -707,6 +710,11 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		return resultado;
 	}
 
+	/**
+	 * Crea una copia de la configuración básica y tarifas del aeropuerto sin vuelos ni cintas.
+	 * 
+	 * @return copia del aeropuerto con listas vacías de vuelos y cintas
+	 */
 	Aeropuerto copiaSinVuelos() {
 		try {
 			Aeropuerto copia = (Aeropuerto) super.clone();

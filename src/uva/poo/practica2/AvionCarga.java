@@ -69,6 +69,11 @@ public class AvionCarga extends Avion {
 		}
 		return true;
 	}
+	
+	@Override
+	protected boolean cumpleAlcance(double distanciaKm) {
+		return true;
+	}
 
 	@Override
 	public boolean esDeCarga() {

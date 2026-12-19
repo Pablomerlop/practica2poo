@@ -94,7 +94,7 @@ public class Vuelo implements Identificable, Cloneable {
 		this.viajeros = clonarListaViajeros(otro.viajeros, this);
 		this.cintasAsignadas = clonarListaCintas(otro.cintasAsignadas);
 		if (otro.aeropuertoDestino != null) {
-		    this.aeropuertoDestino = otro.aeropuertoDestino.copiaSinVuelos();
+			this.aeropuertoDestino = otro.aeropuertoDestino.copiaSinVuelos();
 		}
 		this.cancelado = otro.cancelado;
 		this.equipajeDescargado = otro.equipajeDescargado;
@@ -141,6 +141,11 @@ public class Vuelo implements Identificable, Cloneable {
 		return this.avion.clone();
 	}
 
+	/**
+	 * Devuelve la referencia interna al avión asignado para validaciones dentro del paquete.
+	 * 
+	 * @return avión interno del vuelo
+	 */
 	Avion getAvionInterno() {
 		return this.avion;
 	}
@@ -286,6 +291,11 @@ public class Vuelo implements Identificable, Cloneable {
 		return this.posicionSalida.getDistanceTo(this.posicionLlegada);
 	}
 
+	/**
+	 * Asocia el aeropuerto de destino en el que aterriza este vuelo.
+	 * 
+	 * @param aeropuerto aeropuerto de destino
+	 */
 	void asignarAeropuertoDestino(Aeropuerto aeropuerto) {
 		this.aeropuertoDestino = aeropuerto;
 	}
@@ -501,7 +511,28 @@ public class Vuelo implements Identificable, Cloneable {
 		return pesoTotal;
 	}
 
-	void validarCapacidadEquipajeExtra(int bultosBodegaExtra, double pesoExtra) {
+	/**
+	 * Consulta el peso total en kilogramos del equipaje que viaja en la bodega del avión.
+	 * 
+	 * @return peso total del equipaje de bodega en kilogramos
+	 */
+	public double getPesoEquipajeBodega() {
+		double pesoBodega = 0.0;
+		for (int i = 0; i < this.viajeros.size(); i++) {
+			pesoBodega += this.viajeros.get(i).getPesoEquipajeBodega();
+		}
+		return pesoBodega;
+	}
+
+	/**
+	 * Verifica si el avión admite añadir el número de bultos y el peso de bodega indicados.
+	 * 
+	 * @param bultosBodegaExtra número adicional de bultos para bodega
+	 * @param pesoBodegaExtra peso adicional en kilogramos para bodega
+	 * @throws IllegalStateException cuando el vuelo está cancelado, ya ha despegado
+	 * o se supera la capacidad de bodega del avión
+	 */
+	void validarCapacidadEquipajeExtra(int bultosBodegaExtra, double pesoBodegaExtra) {
 		if (this.cancelado) {
 			throw new IllegalStateException("El vuelo está cancelado.");
 		}
@@ -511,7 +542,7 @@ public class Vuelo implements Identificable, Cloneable {
 		if (getNumeroMaletasBodega() + bultosBodegaExtra > this.avion.getMaxMaletas()) {
 			throw new IllegalStateException("El equipaje excede el número máximo de maletas del avión.");
 		}
-		if (getPesoTotalEquipaje() + pesoExtra > this.avion.getEquipajeMaxKg() + EPSILON) {
+		if (getPesoEquipajeBodega() + pesoBodegaExtra > this.avion.getEquipajeMaxKg() + EPSILON) {
 			throw new IllegalStateException("El equipaje excede el peso máximo del avión.");
 		}
 	}
@@ -552,7 +583,8 @@ public class Vuelo implements Identificable, Cloneable {
 		if (this.viajeros.size() >= this.avion.getPlazasTotales()) {
 			throw new IllegalStateException("El vuelo está lleno según las plazas actuales del avión.");
 		}
-		validarCapacidadEquipajeExtra(viajero.getNumMaletasBodega(), viajero.getPesoTotalEquipaje());
+		
+		validarCapacidadEquipajeExtra(viajero.getNumMaletasBodega(), viajero.getPesoEquipajeBodega());
 		this.viajeros.add(viajero);
 		viajero.setVueloAsignado(this);
 	}
@@ -707,6 +739,11 @@ public class Vuelo implements Identificable, Cloneable {
 		return copia;
 	}
 
+	/**
+	 * Devuelve la lista interna de viajeros para operaciones de embarque.
+	 * 
+	 * @return lista interna de viajeros del vuelo
+	 */
 	ArrayList<Viajero> getViajerosInternos() {
 		return this.viajeros;
 	}
@@ -731,6 +768,15 @@ public class Vuelo implements Identificable, Cloneable {
 		}
 	}
 
+	/**
+	 * Clona este vuelo reasignando sus referencias de cintas y aeropuerto de destino
+	 * a las de un aeropuerto clonado.
+	 * 
+	 * @param aeropuertoOriginal aeropuerto original que se está clonando
+	 * @param nuevoAeropuerto instancia clonada del aeropuerto
+	 * @param nuevasCintas lista de cintas clonadas del nuevo aeropuerto
+	 * @return copia profunda del vuelo enlazada al aeropuerto clonado
+	 */
 	Vuelo clonarParaAeropuerto(Aeropuerto aeropuertoOriginal, Aeropuerto nuevoAeropuerto,
 			ArrayList<CintaRecogida> nuevasCintas) {
 		Vuelo copia = clonarBase();

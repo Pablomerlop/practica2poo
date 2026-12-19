@@ -4,6 +4,8 @@ import static org.junit.Assert.*;
 
 import org.junit.Before;
 import org.junit.Test;
+
+import uva.poo.practica2.Avion;
 import uva.poo.practica2.AvionRegional;
 
 /**
@@ -203,6 +205,26 @@ public class AvionRegionalTest {
 	@Test
 	public void testEsDeCargaEsFalse() {
 		assertFalse(avion.esDeCarga());
+	}
+	
+	@Test
+	public void testReferenciaAvionCompruebaAlcanceRegional() {
+		Avion avionGenerico = new AvionRegional("EC-R10", "ATR 72", 10, 60, 1500.0, 80, 2000.0);
+		assertTrue(avionGenerico.puedeCubrirDistancia(500.0));
+		assertFalse(avionGenerico.puedeCubrirDistancia(900.0));
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testReferenciaAvionRechazaPrimeraEnRedistribucion() {
+		Avion avionGenerico = new AvionRegional("EC-R11", "ATR 72", 10, 60, 1500.0, 80, 2000.0);
+		avionGenerico.redistribuirPlazas(1, 9, 60);
+	}
+
+	@Test
+	public void testReferenciaAvionNoEsDeCargaYNecesitaCinta() {
+		Avion avionGenerico = new AvionRegional("EC-R12", "ATR 72", 10, 60, 1500.0, 80, 2000.0);
+		assertFalse(avionGenerico.esDeCarga());
+		assertTrue(avionGenerico.necesitaCintaRecogida());
 	}
 
 	@Test

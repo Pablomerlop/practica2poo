@@ -240,17 +240,66 @@ public class AeropuertoTest {
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testAsignarCintaQueNoPerteneceAlAeropuerto() {
-		regional.addVuelo(vueloSalidaVll);
-		regional.asignarCintaAVuelo("VLL01", cintaConv1);
+		regional.addVuelo(vueloLlegadaVll);
+		regional.asignarCintaAVuelo("VLL02", cintaConv1);
 	}
 
 	@Test(expected = IllegalStateException.class)
 	public void testAsignarMismaCintaADosVuelosOperativos() {
-		regional.addVuelo(vueloSalidaVll);
+		Vuelo otraLlegada = new Vuelo("VLL03", avionRegional, salida, llegada, coordMadrid, coordVillanubla);
 		regional.addVuelo(vueloLlegadaVll);
+		regional.addVuelo(otraLlegada);
+		regional.addCinta(cintaConv1);
+		regional.asignarCintaAVuelo("VLL02", cintaConv1);
+		regional.asignarCintaAVuelo("VLL03", cintaConv1);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAsignarCintaAVueloDeSalidaRechazado() {
+		regional.addVuelo(vueloSalidaVll);
 		regional.addCinta(cintaConv1);
 		regional.asignarCintaAVuelo("VLL01", cintaConv1);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testDescargarEquipajeDeVueloDeSalidaRechazado() {
+		regional.addVuelo(vueloSalidaVll);
+		regional.descargarEquipajeDeVuelo("VLL01");
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testReutilizarCintaConEquipajePendienteTrasDescargaRechazado() {
+		Vuelo otraLlegada = new Vuelo("VLL03", avionRegional, salida, llegada, coordMadrid, coordVillanubla);
+		regional.addVuelo(vueloLlegadaVll);
+		regional.addVuelo(otraLlegada);
+		regional.addCinta(cintaConv1);
+
+		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
+		viajero.facturarMaleta(new MaletaEstandar("M1", 15.0, "50x40x20"));
+		regional.asignarPasajeroAVuelo("VLL02", viajero);
 		regional.asignarCintaAVuelo("VLL02", cintaConv1);
+		regional.descargarEquipajeDeVuelo("VLL02");
+
+		regional.asignarCintaAVuelo("VLL03", cintaConv1);
+	}
+
+	@Test
+	public void testReutilizarCintaTrasRecogerTodoElEquipaje() {
+		Vuelo otraLlegada = new Vuelo("VLL03", avionRegional, salida, llegada, coordMadrid, coordVillanubla);
+		regional.addVuelo(vueloLlegadaVll);
+		regional.addVuelo(otraLlegada);
+		regional.addCinta(cintaConv1);
+
+		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
+		MaletaEstandar maleta = new MaletaEstandar("M1", 15.0, "50x40x20");
+		viajero.facturarMaleta(maleta);
+		regional.asignarPasajeroAVuelo("VLL02", viajero);
+		regional.asignarCintaAVuelo("VLL02", cintaConv1);
+		regional.descargarEquipajeDeVuelo("VLL02");
+		viajero.recogerMaleta(cintaConv1, maleta, llegada.plusMinutes(20));
+
+		regional.asignarCintaAVuelo("VLL03", cintaConv1);
+		assertTrue(regional.getVuelo("VLL03").tieneCintaAsignada(cintaConv1));
 	}
 
 	@Test
@@ -471,4 +520,6 @@ public class AeropuertoTest {
 		Aeropuerto copia = regional.clone();
 		assertTrue(copia.getVuelo("VLL01").tieneCintaAsignada(cintaExterna));
 	}
+	
+	
 }

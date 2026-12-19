@@ -64,6 +64,7 @@ public class ViajeroTest {
 		assertEquals(0, viajero.getNumMaletas());
 		assertEquals(0, viajero.getNumMaletasBodega());
 		assertEquals(0.0, viajero.getPesoTotalEquipaje(), ERROR_ADMISIBLE);
+		assertEquals(0.0, viajero.getPesoEquipajeBodega(), ERROR_ADMISIBLE);
 		assertEquals(0, viajero.getMaletas().length);
 	}
 
@@ -161,6 +162,7 @@ public class ViajeroTest {
 		assertEquals(3, viajero.getNumMaletas());
 		assertEquals(2, viajero.getNumMaletasBodega());
 		assertEquals(48.0, viajero.getPesoTotalEquipaje(), ERROR_ADMISIBLE);
+		assertEquals(40.0, viajero.getPesoEquipajeBodega(), ERROR_ADMISIBLE);
 	}
 
 	@Test

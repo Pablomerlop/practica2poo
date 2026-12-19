@@ -94,20 +94,17 @@ public class AeropuertoInternacional extends Aeropuerto {
 		return true;
 	}
 
+	/**
+	 * Evalúa la admisión del avión en función de la pista más larga disponible.
+	 * Admite aviones de pasajeros y de carga siempre que su pista necesaria no supere
+	 * la longitud máxima de pista del aeropuerto.
+	 */
 	@Override
-	public boolean admiteAvion(Avion avion) {
-		if (avion == null) {
-			throw new IllegalArgumentException("El avión no puede ser null.");
-		}
-		return avion.getLongitudPistaNecesaria() <= getLongitudPistaMaxima();
-	}
-
-	@Override
-	protected void validarAdmisionAvion(Avion avion) {
+	protected String obtenerMotivoRechazoAvion(Avion avion) {
 		if (avion.getLongitudPistaNecesaria() > getLongitudPistaMaxima()) {
-			throw new IllegalArgumentException(
-					"El aeropuerto internacional no dispone de pista suficiente para el avión asignado.");
+			return "El aeropuerto internacional no dispone de pista suficiente para el avión asignado.";
 		}
+		return null;
 	}
 
 	@Override
@@ -118,6 +115,14 @@ public class AeropuertoInternacional extends Aeropuerto {
 		return true;
 	}
 
+	/**
+	 * Calcula la tasa de aterrizaje sumando la tasa fija y el importe por cada kilogramo
+	 * de equipaje total transportado por el vuelo (bodega y cabina).
+	 * 
+	 * @param vuelo vuelo para el que se calcula la tasa
+	 * @return importe total de la tasa de aterrizaje
+	 * @throws IllegalArgumentException cuando vuelo == null
+	 */
 	@Override
 	public double calcularTasaAterrizaje(Vuelo vuelo) {
 		if (vuelo == null) {

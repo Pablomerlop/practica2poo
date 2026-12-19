@@ -31,7 +31,8 @@ public abstract class Avion implements Identificable, Cloneable {
 	 * @param longitudPistaNecesaria longitud mínima de pista requerida en metros
 	 * @throws IllegalArgumentException cuando matrícula o modelo son null o cadenas vacías
 	 * @throws IllegalArgumentException cuando alguna clase tiene plazas negativas
-	 * @throws IllegalArgumentException cuando equipajeMaxKg o longitudPistaNecesaria son menores o iguales que cero, o maxMaletas es negativo
+	 * @throws IllegalArgumentException cuando equipajeMaxKg o longitudPistaNecesaria son menores
+	 * o iguales que cero, o maxMaletas es negativo
 	 */
 	protected Avion(String matricula, String modelo, int plazasPrimera, int plazasBusiness,
 			int plazasTurista, double equipajeMaxKg, int maxMaletas, double longitudPistaNecesaria) {
@@ -218,13 +219,25 @@ public abstract class Avion implements Identificable, Cloneable {
 
 	/**
 	 * Comprueba si el avión tiene autonomía para cubrir una distancia dada en kilómetros.
-	 * Las subclases deben validar que la distancia no sea negativa.
 	 * 
 	 * @param distanciaKm distancia del trayecto en kilómetros
 	 * @return true si el avión puede cubrir la distancia; false en caso contrario
 	 * @throws IllegalArgumentException cuando distanciaKm es negativa
 	 */
-	public abstract boolean puedeCubrirDistancia(double distanciaKm);
+	public boolean puedeCubrirDistancia(double distanciaKm) {
+		if (distanciaKm < 0) {
+			throw new IllegalArgumentException("La distancia no puede ser negativa.");
+		}
+		return cumpleAlcance(distanciaKm);
+	}
+
+	/**
+	 * Evalúa la regla de alcance de cada subtipo de avión para una distancia no negativa.
+	 * 
+	 * @param distanciaKm distancia no negativa en kilómetros
+	 * @return true si el avión puede cubrir la distancia; false en caso contrario
+	 */
+	protected abstract boolean cumpleAlcance(double distanciaKm);
 
 	/**
 	 * Indica si se trata de un avión de carga.

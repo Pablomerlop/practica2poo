@@ -12,8 +12,6 @@ import java.util.ArrayList;
  */
 public class Viajero implements Identificable, Cloneable {
 	private static final String ERROR_MALETA_NULO = "La maleta no puede ser null.";
-	private static final String CREDENCIAL_CREAR_TARJETA = "J1M6Nv65_B1R8T3X";
-	private static final String CREDENCIAL_AUTORIZAR_EMBARQUE = "G1bR13l1_A7k2M9P";
 
 	private String identificador;
 	private String nombre;
@@ -83,13 +81,13 @@ public class Viajero implements Identificable, Cloneable {
 		return copia;
 	}
 
-	private static TarjetaEmbarque clonarTarjetaEmbarque(TarjetaEmbarque original) {
+	private TarjetaEmbarque clonarTarjetaEmbarque(TarjetaEmbarque original) {
 		if (original == null) {
 			return null;
 		}
-		TarjetaEmbarque copia = new TarjetaEmbarque(CREDENCIAL_CREAR_TARJETA);
+		TarjetaEmbarque copia = new TarjetaEmbarque(Aeropuerto.CREDENCIAL_CREAR_TARJETA);
 		if (original.isEmbarcado()) {
-			copia.autorizaEmbarque(CREDENCIAL_AUTORIZAR_EMBARQUE);
+			copia.autorizaEmbarque(Aeropuerto.CREDENCIAL_AUTORIZAR_EMBARQUE);
 		}
 		return copia;
 	}
@@ -168,10 +166,20 @@ public class Viajero implements Identificable, Cloneable {
 		this.tarjetaEmbarque = clonarTarjetaEmbarque(tarjeta);
 	}
 
+	/**
+	 * Consulta el vuelo actualmente asignado al viajero.
+	 * 
+	 * @return vuelo asignado o null si todavía no pertenece a ningún vuelo
+	 */
 	Vuelo getVueloAsignado() {
 		return this.vueloAsignado;
 	}
 
+	/**
+	 * Asocia o desvincula el vuelo asignado al viajero.
+	 * 
+	 * @param vuelo vuelo a asignar, o null para desvincularlo
+	 */
 	void setVueloAsignado(Vuelo vuelo) {
 		this.vueloAsignado = vuelo;
 	}
@@ -209,13 +217,17 @@ public class Viajero implements Identificable, Cloneable {
 		if (this.maletas.size() >= this.maxMaletas) {
 			throw new IllegalStateException("Ha sido alcanzado el límite de maletas facturadas.");
 		}
+		
 		if (this.vueloAsignado != null) {
 			int bultosBodegaExtra = 0;
+			double pesoBodegaExtra = 0.0;
 			if (maleta.vaABodega()) {
 				bultosBodegaExtra = 1;
+				pesoBodegaExtra = maleta.getPeso();
 			}
-			this.vueloAsignado.validarCapacidadEquipajeExtra(bultosBodegaExtra, maleta.getPeso());
+			this.vueloAsignado.validarCapacidadEquipajeExtra(bultosBodegaExtra, pesoBodegaExtra);
 		}
+
 		maleta.marcarFacturada();
 		this.maletas.add(maleta);
 	}
@@ -300,6 +312,21 @@ public class Viajero implements Identificable, Cloneable {
 		}
 		return pesoTotal;
 	}
+	
+	/**
+	 * Consulta el peso total en kilogramos del equipaje del viajero que viaja en bodega.
+	 * 
+	 * @return peso del equipaje de bodega en kilogramos
+	 */
+	public double getPesoEquipajeBodega() {
+		double pesoBodega = 0.0;
+		for (int i = 0; i < this.maletas.size(); i++) {
+			if (this.maletas.get(i).vaABodega()) {
+				pesoBodega += this.maletas.get(i).getPeso();
+			}
+		}
+		return pesoBodega;
+	}
 
 	/**
 	 * Consulta las maletas facturadas asociadas al viajero.
@@ -314,6 +341,11 @@ public class Viajero implements Identificable, Cloneable {
 		return copia;
 	}
 
+	/**
+	 * Devuelve la lista interna de maletas del viajero para operaciones del paquete.
+	 * 
+	 * @return lista interna de maletas facturadas
+	 */
 	ArrayList<Maleta> getMaletasInternas() {
 		return this.maletas;
 	}

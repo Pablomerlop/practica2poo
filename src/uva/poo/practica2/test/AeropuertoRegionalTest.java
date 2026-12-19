@@ -14,6 +14,7 @@ import uva.poo.practica2.AvionRegional;
 import uva.poo.practica2.CintaConvencional;
 import uva.poo.practica2.CintaEspecial;
 import uva.poo.practica2.Vuelo;
+import uva.poo.practica2.Aeropuerto;
 
 /**
  * Pruebas unitarias de la clase AeropuertoRegional.
@@ -211,6 +212,31 @@ public class AeropuertoRegionalTest {
 	public void testAdmiteCintaConvencional() {
 		assertTrue(aeropuerto.admiteCinta(new CintaConvencional("C1", 500.0, 20)));
 	}
+	
+	@Test
+	public void testReferenciaAeropuertoAplicaReglasDeAdmisionRegional() {
+		Aeropuerto aeropuertoGenerico = aeropuerto;
+		assertTrue(aeropuertoGenerico.admiteAvion(avionRegionalValido));
+		assertFalse(aeropuertoGenerico.admiteAvion(avionCarga));
+	}
+
+	@Test
+	public void testReferenciaAeropuertoSoloAdmiteCintaConvencional() {
+		Aeropuerto aeropuertoGenerico = aeropuerto;
+		assertTrue(aeropuertoGenerico.admiteCinta(new CintaConvencional("CC1", 300.0, 10)));
+		assertFalse(aeropuertoGenerico.admiteCinta(new CintaEspecial("CE1", 300.0, 10)));
+	}
+
+	@Test
+	public void testReferenciaAeropuertoCalculaTasaNocturnaRegional() {
+		Aeropuerto aeropuertoGenerico = aeropuerto;
+		Vuelo vueloNocturno = new Vuelo("VN1", avionRegionalValido,
+				LocalDateTime.of(2026, 10, 20, 20, 0), LocalDateTime.of(2026, 10, 20, 22, 0),
+				coordMadrid, coordVillanubla);
+		assertEquals(180.0 * AeropuertoRegional.MULTIPLICADOR_FUERA_HORARIO,
+				aeropuertoGenerico.calcularTasaAterrizaje(vueloNocturno), ERROR_ADMISIBLE);
+	}
+
 
 	@Test
 	public void testRechazaCintaEspecial() {

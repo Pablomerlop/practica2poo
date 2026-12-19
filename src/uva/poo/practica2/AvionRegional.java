@@ -85,6 +85,11 @@ public class AvionRegional extends Avion {
 		}
 		return distanciaKm < DISTANCIA_MAXIMA_KM;
 	}
+	
+	@Override
+	protected boolean cumpleAlcance(double distanciaKm) {
+		return distanciaKm < DISTANCIA_MAXIMA_KM;
+	}
 
 	@Override
 	public boolean esDeCarga() {

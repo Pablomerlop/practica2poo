@@ -89,7 +89,10 @@ public abstract class Maleta implements Identificable, Cloneable {
 	public boolean isFacturada() {
 		return this.facturada;
 	}
-
+	
+	/**
+	 * Marca la maleta como facturada por un viajero.
+	 */
 	void marcarFacturada() {
 		this.facturada = true;
 	}
@@ -144,19 +147,20 @@ public abstract class Maleta implements Identificable, Cloneable {
 
 	/**
 	 * Indica si este tipo de maleta debe enviarse a una cinta de recogida tras el aterrizaje.
-	 * Las subclases deben garantizar coherencia con el transporte en bodega.
+	 * Por defecto coincide con vaABodega, aunque una subclase puede redefinirlo.
 	 * 
 	 * @return true si requiere cinta de recogida; false en caso contrario
 	 */
-	public abstract boolean requiereCintaRecogida();
+	public boolean requiereCintaRecogida() {
+		return vaABodega();
+	}
 
 	/**
-	 * Indica si este bulto requiere condiciones y manipulación de equipaje especial.
-	 * Las subclases deben devolver true únicamente cuando necesiten una cinta especial.
+	 * Indica si este bulto requiere condiciones y manipulación especial en una cinta adaptada.
 	 * 
-	 * @return true si es equipaje especial; false en caso contrario
+	 * @return true si requiere manipulación especial; false en caso contrario
 	 */
-	public abstract boolean esEquipajeEspecial();
+	public abstract boolean requiereManipulacionEspecial();
 
 	/**
 	 * Crea y devuelve una copia independiente de la maleta.

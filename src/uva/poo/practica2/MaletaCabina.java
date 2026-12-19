@@ -43,12 +43,7 @@ public class MaletaCabina extends Maleta {
 	}
 
 	@Override
-	public boolean requiereCintaRecogida() {
-		return false;
-	}
-
-	@Override
-	public boolean esEquipajeEspecial() {
+	public boolean requiereManipulacionEspecial() {
 		return false;
 	}
 

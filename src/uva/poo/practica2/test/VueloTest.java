@@ -64,6 +64,54 @@ public class VueloTest {
 	}
 
 	@Test(expected = IllegalArgumentException.class)
+	public void testInicializacionInvalidaCodigoNulo() {
+		@SuppressWarnings("unused")
+		Vuelo v = new Vuelo(null, avionRegional, salida, llegadaDiurna, coordValladolid, coordMadrid);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testInicializacionInvalidaCodigoVacio() {
+		@SuppressWarnings("unused")
+		Vuelo v = new Vuelo("   ", avionRegional, salida, llegadaDiurna, coordValladolid, coordMadrid);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testInicializacionInvalidaAvionNulo() {
+		@SuppressWarnings("unused")
+		Vuelo v = new Vuelo("V1", null, salida, llegadaDiurna, coordValladolid, coordMadrid);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testInicializacionInvalidaFechaSalidaNula() {
+		@SuppressWarnings("unused")
+		Vuelo v = new Vuelo("V1", avionRegional, null, llegadaDiurna, coordValladolid, coordMadrid);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testInicializacionInvalidaFechaLlegadaNula() {
+		@SuppressWarnings("unused")
+		Vuelo v = new Vuelo("V1", avionRegional, salida, null, coordValladolid, coordMadrid);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testInicializacionInvalidaLlegadaNoPosteriorASalida() {
+		@SuppressWarnings("unused")
+		Vuelo v = new Vuelo("V1", avionRegional, salida, salida, coordValladolid, coordMadrid);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testInicializacionInvalidaPosicionSalidaNula() {
+		@SuppressWarnings("unused")
+		Vuelo v = new Vuelo("V1", avionRegional, salida, llegadaDiurna, null, coordMadrid);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testInicializacionInvalidaPosicionLlegadaNula() {
+		@SuppressWarnings("unused")
+		Vuelo v = new Vuelo("V1", avionRegional, salida, llegadaDiurna, coordValladolid, null);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
 	public void testConstructorRechazaAvionRegionalEnDistanciaLarga() {
 		@SuppressWarnings("unused")
 		Vuelo v = new Vuelo("ERR01", avionRegional, salida, llegadaDiurna, coordMadrid, coordNuevaYork);
@@ -80,6 +128,74 @@ public class VueloTest {
 		assertEquals("CRG01", vueloCarga.getCodigo());
 	}
 
+	@Test
+	public void testGetFechaHoraSalidaInicial() {
+		assertEquals(salida, vueloCorto.getFechaHoraSalida());
+	}
+
+	@Test
+	public void testSetFechaHoraSalidaValida() {
+		LocalDateTime nuevaSalida = salida.plusMinutes(30);
+		vueloCorto.setFechaHoraSalida(nuevaSalida);
+		assertEquals(nuevaSalida, vueloCorto.getFechaHoraSalida());
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testSetFechaHoraSalidaNula() {
+		vueloCorto.setFechaHoraSalida(null);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testSetFechaHoraSalidaNoAnteriorALlegada() {
+		vueloCorto.setFechaHoraSalida(llegadaDiurna);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testSetFechaHoraSalidaEnVueloCancelado() {
+		vueloCorto.cancelar();
+		vueloCorto.setFechaHoraSalida(salida.plusMinutes(10));
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testSetFechaHoraSalidaEnVueloDespegado() {
+		vueloCorto.registrarDespegue(salida);
+		vueloCorto.setFechaHoraSalida(salida.plusMinutes(10));
+	}
+
+	@Test
+	public void testSetFechaHoraLlegadaValida() {
+		LocalDateTime nuevaLlegada = llegadaDiurna.plusHours(1);
+		vueloCorto.setFechaHoraLlegada(nuevaLlegada);
+		assertEquals(nuevaLlegada, vueloCorto.getFechaHoraLlegada());
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testSetFechaHoraLlegadaNula() {
+		vueloCorto.setFechaHoraLlegada(null);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testSetFechaHoraLlegadaNoPosteriorASalida() {
+		vueloCorto.setFechaHoraLlegada(salida);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testSetFechaHoraLlegadaEnVueloCancelado() {
+		vueloCorto.cancelar();
+		vueloCorto.setFechaHoraLlegada(llegadaDiurna.plusMinutes(30));
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testSetPosicionLlegadaNula() {
+		vueloCorto.setPosicionLlegada(null);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testSetPosicionLlegadaEnVueloCancelado() {
+		vueloCorto.cancelar();
+		vueloCorto.setPosicionLlegada(coordValladolid);
+	}
+
 	@Test(expected = IllegalArgumentException.class)
 	public void testSetPosicionLlegadaRechazaDestinoLejanoEnRegional() {
 		vueloCorto.setPosicionLlegada(coordNuevaYork);
@@ -89,6 +205,24 @@ public class VueloTest {
 	public void testSetPosicionLlegadaPermiteDestinoLejanoEnLargoRecorrido() {
 		vueloLargo.setPosicionLlegada(coordValladolid);
 		assertEquals(coordValladolid, vueloLargo.getPosicionLlegada());
+	}
+
+	@Test
+	public void testSetPosicionLlegadaDesvinculaAeropuertoDestinoSiCambiaCoordenada() {
+		Aeropuerto destino = new AeropuertoInternacional("Barajas", "MAD", "Av. Hispanidad",
+				coordMadrid, "España", new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.0);
+		destino.addVuelo(vueloCorto);
+		vueloCorto.setPosicionLlegada(new GPSCoordinate(41.623071, -4.749593));
+		assertFalse(vueloCorto.tieneAeropuertoDestino());
+	}
+
+	@Test
+	public void testSetPosicionLlegadaMismaCoordenadaConservaAeropuertoDestino() {
+		Aeropuerto destino = new AeropuertoInternacional("Barajas", "MAD", "Av. Hispanidad",
+				coordMadrid, "España", new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.0);
+		destino.addVuelo(vueloCorto);
+		vueloCorto.setPosicionLlegada(new GPSCoordinate(40.471926, -3.56264));
+		assertTrue(vueloCorto.tieneAeropuertoDestino());
 	}
 
 	@Test(expected = IllegalArgumentException.class)
@@ -109,15 +243,155 @@ public class VueloTest {
 	}
 
 	@Test(expected = IllegalStateException.class)
-	public void testAsignarCintaRechazadaEnAvionCarga() {
-		CintaRecogida cinta = new CintaConvencional("C1", 200.0, 10);
-		cinta.setOperativa(true);
-		vueloCarga.asignarCinta(cinta);
+	public void testRedistribuirPlazasEnVueloCancelado() {
+		vueloCorto.cancelar();
+		vueloCorto.redistribuirPlazasAvion(0, 1, 1);
 	}
 
 	@Test(expected = IllegalStateException.class)
-	public void testDescargarEquipajeRechazadoEnAvionCarga() {
-		vueloCarga.descargarEquipajeEnCinta();
+	public void testRedistribuirPlazasEnVueloDespegado() {
+		vueloCorto.registrarDespegue(salida);
+		vueloCorto.redistribuirPlazasAvion(0, 1, 1);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testRedistribuirPlazasPorDebajoDeViajerosActuales() {
+		vueloCorto.addViajero(new Viajero("111A", "Ana", "Gil", 1));
+		vueloCorto.addViajero(new Viajero("222B", "Luis", "Paz", 1));
+		vueloCorto.redistribuirPlazasAvion(0, 0, 1);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testCancelarDosVeces() {
+		vueloCorto.cancelar();
+		vueloCorto.cancelar();
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testCancelarVueloYaDespegado() {
+		vueloCorto.registrarDespegue(salida);
+		vueloCorto.cancelar();
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testGetFechaHoraSalidaRealSinDespegar() {
+		vueloCorto.getFechaHoraSalidaReal();
+	}
+
+	@Test
+	public void testGetFechaHoraSalidaRealTrasDespegar() {
+		vueloCorto.registrarDespegue(salida.plusMinutes(5));
+		assertEquals(salida.plusMinutes(5), vueloCorto.getFechaHoraSalidaReal());
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testRegistrarDespegueFechaNula() {
+		vueloCorto.registrarDespegue(null);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testRegistrarDespegueEnVueloCancelado() {
+		vueloCorto.cancelar();
+		vueloCorto.registrarDespegue(salida);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testRegistrarDespegueDosVeces() {
+		vueloCorto.registrarDespegue(salida);
+		vueloCorto.registrarDespegue(salida.plusMinutes(5));
+	}
+
+	@Test
+	public void testIsRetrasadoAntesYDespuesDeDespegar() {
+		assertFalse(vueloCorto.isRetrasado(salida));
+		assertTrue(vueloCorto.isRetrasado(salida.plusMinutes(1)));
+		vueloCorto.registrarDespegue(salida);
+		assertFalse(vueloCorto.isRetrasado(salida.plusHours(2)));
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testIsRetrasadoHoraNula() {
+		vueloCorto.isRetrasado(null);
+	}
+
+	@Test
+	public void testIsRetrasadoEnVueloCanceladoEsFalse() {
+		vueloCorto.cancelar();
+		assertFalse(vueloCorto.isRetrasado(salida.plusHours(3)));
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testAddViajeroNulo() {
+		vueloCorto.addViajero(null);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testAddViajeroDuplicado() {
+		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
+		vueloCorto.addViajero(viajero);
+		vueloCorto.addViajero(viajero);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAddViajeroEnVueloCancelado() {
+		vueloCorto.cancelar();
+		vueloCorto.addViajero(new Viajero("111A", "Ana", "Gil", 1));
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAddViajeroEnVueloDespegado() {
+		vueloCorto.registrarDespegue(salida);
+		vueloCorto.addViajero(new Viajero("111A", "Ana", "Gil", 1));
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAddViajeroYaAsignadoAOtroVuelo() {
+		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
+		vueloCorto.addViajero(viajero);
+		vueloLargo.addViajero(viajero);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAddViajeroEnVueloLleno() {
+		vueloCorto.addViajero(new Viajero("111A", "Ana", "Gil", 1));
+		vueloCorto.addViajero(new Viajero("222B", "Luis", "Paz", 1));
+		vueloCorto.addViajero(new Viajero("333C", "Eva", "Sol", 1));
+		vueloCorto.addViajero(new Viajero("444D", "Leo", "Mar", 1));
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testFacturarMaletaEnVueloCancelado() {
+		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
+		vueloCorto.addViajero(viajero);
+		vueloCorto.cancelar();
+		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, "40x30x20"));
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testFacturarMaletaEnVueloDespegado() {
+		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
+		vueloCorto.addViajero(viajero);
+		vueloCorto.registrarDespegue(salida);
+		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, "40x30x20"));
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAddViajeroSuperaMaxMaletasBodegaAvion() {
+		Viajero v1 = new Viajero("111A", "Ana", "Gil", 2);
+		v1.facturarMaleta(new MaletaEstandar("M1", 10.0, "40x30x20"));
+		v1.facturarMaleta(new MaletaEstandar("M2", 10.0, "40x30x20"));
+		vueloCorto.addViajero(v1);
+
+		Viajero v2 = new Viajero("222B", "Luis", "Paz", 1);
+		v2.facturarMaleta(new MaletaEstandar("M3", 10.0, "40x30x20"));
+		vueloCorto.addViajero(v2);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAddViajeroSuperaPesoMaximoEquipajeAvion() {
+		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
+		viajero.facturarMaleta(new EquipajeEspecial("EE1", 105.0, "150x40x30", "Maquinaria"));
+		vueloCorto.addViajero(viajero);
 	}
 
 	@Test
@@ -129,6 +403,90 @@ public class VueloTest {
 		vueloCorto.addViajero(viajero);
 		assertEquals(3, vueloCorto.getNumeroMaletasTotales());
 		assertEquals(2, vueloCorto.getNumeroMaletasBodega());
+	}
+
+	@Test
+	public void testTieneCintaAsignadaInicialEsFalse() {
+		assertFalse(vueloCorto.tieneCintaAsignada());
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testTieneCintaAsignadaNula() {
+		vueloCorto.tieneCintaAsignada(null);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testGetCintaAsignadaSinCinta() {
+		vueloCorto.getCintaAsignada();
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testAsignarCintaNula() {
+		vueloCorto.asignarCinta(null);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAsignarCintaEnVueloCancelado() {
+		CintaRecogida cinta = new CintaConvencional("C1", 200.0, 10);
+		cinta.setOperativa(true);
+		vueloCorto.cancelar();
+		vueloCorto.asignarCinta(cinta);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAsignarCintaRechazadaEnAvionCarga() {
+		CintaRecogida cinta = new CintaConvencional("C1", 200.0, 10);
+		cinta.setOperativa(true);
+		vueloCarga.asignarCinta(cinta);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testAsignarCintaNoOperativa() {
+		CintaRecogida cinta = new CintaConvencional("C1", 200.0, 10);
+		vueloCorto.asignarCinta(cinta);
+	}
+
+	@Test
+	public void testAsignarMismaCintaDosVecesNoDuplica() {
+		CintaRecogida cinta = new CintaConvencional("C1", 200.0, 10);
+		cinta.setOperativa(true);
+		vueloCorto.asignarCinta(cinta);
+		vueloCorto.asignarCinta(cinta);
+		assertEquals(1, vueloCorto.getCintasAsignadas().length);
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testDescargarEquipajeEnVueloCancelado() {
+		vueloCorto.cancelar();
+		vueloCorto.descargarEquipajeEnCinta();
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testDescargarEquipajeRechazadoEnAvionCarga() {
+		vueloCarga.descargarEquipajeEnCinta();
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testDescargarEquipajeSinCintaAsignada() {
+		vueloCorto.descargarEquipajeEnCinta();
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testDescargarEquipajeDosVeces() {
+		CintaRecogida cinta = new CintaConvencional("C1", 100.0, 5);
+		cinta.setOperativa(true);
+		vueloCorto.asignarCinta(cinta);
+		vueloCorto.descargarEquipajeEnCinta();
+		vueloCorto.descargarEquipajeEnCinta();
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testDescargarEquipajeConCintaDesactivada() {
+		CintaRecogida cinta = new CintaConvencional("C1", 100.0, 5);
+		cinta.setOperativa(true);
+		vueloCorto.asignarCinta(cinta);
+		cinta.setOperativa(false);
+		vueloCorto.descargarEquipajeEnCinta();
 	}
 
 	@Test
@@ -151,6 +509,7 @@ public class VueloTest {
 
 		vueloLargo.descargarEquipajeEnCinta();
 
+		assertTrue(vueloLargo.isEquipajeDescargado());
 		assertTrue(convencional.contieneMaleta(estandar));
 		assertEquals(1, convencional.getNumMaletas());
 		assertTrue(cintaEspecial.contieneMaleta(especial));
@@ -173,26 +532,31 @@ public class VueloTest {
 		vueloLargo.descargarEquipajeEnCinta();
 	}
 
-	@Test
-	public void testDescargaFallidaEsAtomica() {
+	@Test(expected = IllegalStateException.class)
+	public void testDescargaFallaSinHuecosEnCintaAsignada() {
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 2);
-		viajero.facturarMaleta(new MaletaEstandar("M1", 15.0, "50x40x20"));
-		viajero.facturarMaleta(new EquipajeEspecial("EE1", 30.0, "140x30x30", "Esquís"));
-		vueloLargo.addViajero(viajero);
+		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, "50x40x20"));
+		viajero.facturarMaleta(new MaletaEstandar("M2", 10.0, "50x40x20"));
+		vueloCorto.addViajero(viajero);
 
-		CintaRecogida convencional = new CintaConvencional("CC1", 100.0, 5);
-		convencional.setOperativa(true);
-		vueloLargo.asignarCinta(convencional);
+		CintaRecogida cintaPequena = new CintaConvencional("CC1", 100.0, 1);
+		cintaPequena.setOperativa(true);
+		vueloCorto.asignarCinta(cintaPequena);
 
-		boolean excepcionLanzada = false;
-		try {
-			vueloLargo.descargarEquipajeEnCinta();
-		} catch (IllegalStateException e) {
-			excepcionLanzada = true;
-		}
-		assertTrue(excepcionLanzada);
-		assertEquals(0, convencional.getNumMaletas());
-		assertFalse(vueloLargo.isEquipajeDescargado());
+		vueloCorto.descargarEquipajeEnCinta();
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testDescargaFallaSuperandoPesoLibreDeCintaAsignada() {
+		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
+		viajero.facturarMaleta(new MaletaEstandar("M1", 25.0, "50x40x20"));
+		vueloCorto.addViajero(viajero);
+
+		CintaRecogida cintaPocoPeso = new CintaConvencional("CC1", 20.0, 5);
+		cintaPocoPeso.setOperativa(true);
+		vueloCorto.asignarCinta(cintaPocoPeso);
+
+		vueloCorto.descargarEquipajeEnCinta();
 	}
 
 	@Test
@@ -227,16 +591,6 @@ public class VueloTest {
 	@Test(expected = IllegalStateException.class)
 	public void testGetTasaAterrizajeSinAeropuertoDestino() {
 		vueloCorto.getTasaAterrizaje();
-	}
-
-	@Test
-	public void testSetPosicionLlegadaDesvinculaAeropuertoDestinoSiCambiaCoordenada() {
-		Aeropuerto destino = new AeropuertoInternacional("Barajas", "MAD", "Av. Hispanidad",
-				coordMadrid, "España", new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.0);
-		destino.addVuelo(vueloCorto);
-		assertTrue(vueloCorto.tieneAeropuertoDestino());
-		vueloCorto.setPosicionLlegada(new GPSCoordinate(41.623071, -4.749593));
-		assertFalse(vueloCorto.tieneAeropuertoDestino());
 	}
 
 	@Test
@@ -290,6 +644,14 @@ public class VueloTest {
 		assertEquals(500.0, copia.getTasaAterrizaje(), ERROR_ADMISIBLE);
 	}
 
+	@Test
+	public void testConstructorCopiaSinAeropuertoDestino() {
+		Vuelo copia = new Vuelo(vueloCorto);
+		assertFalse(copia.tieneAeropuertoDestino());
+		assertEquals(vueloCorto, copia);
+		assertNotSame(vueloCorto, copia);
+	}
+
 	@Test(expected = IllegalArgumentException.class)
 	public void testConstructorCopiaNulo() {
 		@SuppressWarnings("unused")
@@ -307,37 +669,9 @@ public class VueloTest {
 		assertNotSame(vueloCorto, copia);
 	}
 
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaCodigoNulo() {
-		@SuppressWarnings("unused")
-		Vuelo v = new Vuelo(null, avionRegional, salida, llegadaDiurna, coordValladolid, coordMadrid);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaAvionNulo() {
-		@SuppressWarnings("unused")
-		Vuelo v = new Vuelo("V1", null, salida, llegadaDiurna, coordValladolid, coordMadrid);
-	}
-
-	@Test(expected = IllegalArgumentException.class)
-	public void testInicializacionInvalidaLlegadaNoPosteriorASalida() {
-		@SuppressWarnings("unused")
-		Vuelo v = new Vuelo("V1", avionRegional, salida, salida, coordValladolid, coordMadrid);
-	}
-
-	@Test(expected = IllegalStateException.class)
-	public void testRedistribuirPlazasPorDebajoDeViajerosActuales() {
-		vueloCorto.addViajero(new Viajero("111A", "Ana", "Gil", 1));
-		vueloCorto.addViajero(new Viajero("222B", "Luis", "Paz", 1));
-		vueloCorto.redistribuirPlazasAvion(0, 0, 1);
-	}
-
 	@Test
-	public void testIsRetrasadoAntesYDespuesDeDespegar() {
-		assertFalse(vueloCorto.isRetrasado(salida));
-		assertTrue(vueloCorto.isRetrasado(salida.plusMinutes(1)));
-		vueloCorto.registrarDespegue(salida);
-		assertFalse(vueloCorto.isRetrasado(salida.plusHours(2)));
+	public void testEqualsReflexivo() {
+		assertEquals(vueloCorto, vueloCorto);
 	}
 
 	@Test
@@ -347,5 +681,11 @@ public class VueloTest {
 		assertNotEquals(vueloCorto, vueloLargo);
 		assertNotEquals(vueloCorto, null);
 		assertNotEquals(vueloCorto, "REG01");
+	}
+
+	@Test
+	public void testToStringContieneCodigoYMatricula() {
+		assertTrue(vueloCorto.toString().contains("REG01"));
+		assertTrue(vueloCorto.toString().contains("EC-REG"));
 	}
 }

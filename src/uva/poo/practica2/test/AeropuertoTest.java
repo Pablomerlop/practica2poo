@@ -31,8 +31,8 @@ public class AeropuertoTest {
 	private static final String VUELO_SALIDA = "VLL01";
 	private static final String VUELO_LLEGADA = "VLL02";
 	private static final String VUELO_LLEGADA_EXTRA = "VLL03";
-	private static final String DNI_ANTONIO = "1234567Z";
-	private static final String NOMBRE_ANTONIO = "Antonio";
+	private static final String DNI_PABLO = "1234567F";
+	private static final String NOMBRE_PABLO = "Pablo";
 	private static final String DIM_ESTANDAR = "50x40x20";
 	private static final double ERROR_ADMISIBLE = 0.001;
 	
@@ -160,13 +160,18 @@ public class AeropuertoTest {
 	}
 
 	@Test
-	public void testCancelarYRegistrarDespegueVueloDesdeAeropuerto() {
+	public void testCancelarVueloDesdeAeropuerto() {
 		regional.addVuelo(vueloSalidaVll);
 		regional.addVuelo(vueloLlegadaVll);
 		regional.cancelarVuelo(VUELO_SALIDA);
-		regional.registrarDespegueVuelo(VUELO_LLEGADA, salida);
 		assertEquals(1, regional.obtenerVuelosCancelados().length);
 		assertEquals(1, regional.obtenerVuelosOperativos().length);
+	}
+
+	@Test
+	public void testRegistrarDespegueVueloDesdeAeropuerto() {
+		regional.addVuelo(vueloLlegadaVll);
+		regional.registrarDespegueVuelo(VUELO_LLEGADA, salida);
 		assertTrue(regional.getVuelo(VUELO_LLEGADA).isDespegado());
 	}
 
@@ -185,7 +190,7 @@ public class AeropuertoTest {
 	@Test
 	public void testAsignarPasajeroYRealizarEmbarqueAutomatico() {
 		regional.addVuelo(vueloSalidaVll);
-		Viajero viajero = new Viajero(DNI_ANTONIO, NOMBRE_ANTONIO, "Gil", 1);
+		Viajero viajero = new Viajero(DNI_PABLO, NOMBRE_PABLO, "Gil", 1);
 		regional.asignarPasajeroAVuelo(VUELO_SALIDA, viajero);
 		assertTrue(viajero.tieneTarjetaEmbarque());
 		regional.realizarEmbarque(VUELO_SALIDA);
@@ -195,7 +200,7 @@ public class AeropuertoTest {
 	@Test
 	public void testRealizarEmbarqueConTarjetasExternas() {
 		regional.addVuelo(vueloSalidaVll);
-		Viajero viajero = new Viajero(DNI_ANTONIO, NOMBRE_ANTONIO, "Gil", 1);
+		Viajero viajero = new Viajero(DNI_PABLO, NOMBRE_PABLO, "Gil", 1);
 		regional.asignarPasajeroAVuelo(VUELO_SALIDA, viajero);
 		TarjetaEmbarque[] tarjetas = new TarjetaEmbarque[] { regional.emitirNuevaTarjetaEmbarque() };
 		regional.realizarEmbarque(VUELO_SALIDA, tarjetas);
@@ -206,7 +211,7 @@ public class AeropuertoTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testRealizarEmbarqueTarjetasCantidadDistinta() {
 		regional.addVuelo(vueloSalidaVll);
-		regional.asignarPasajeroAVuelo(VUELO_SALIDA, new Viajero(DNI_ANTONIO, NOMBRE_ANTONIO, "Gil", 1));
+		regional.asignarPasajeroAVuelo(VUELO_SALIDA, new Viajero(DNI_PABLO, NOMBRE_PABLO, "Gil", 1));
 		regional.realizarEmbarque(VUELO_SALIDA, new TarjetaEmbarque[0]);
 	}
 
@@ -335,8 +340,6 @@ public class AeropuertoTest {
 		cintaConv1.depositarMaleta(new MaletaEstandar("M1", 10.0, "40x30x20"));
 		regional.eliminarCinta("C1");
 	}
-	
-	
 
 	@Test
 	public void testCloneRealizaCopiaProfundaIndependiente() {
@@ -392,7 +395,7 @@ public class AeropuertoTest {
 	@Test
 	public void testAsignarPasajeroConTarjetaPreviaLaMantiene() {
 		regional.addVuelo(vueloSalidaVll);
-		Viajero viajero = new Viajero(DNI_ANTONIO, NOMBRE_ANTONIO, "Gil", 1);
+		Viajero viajero = new Viajero(DNI_PABLO, NOMBRE_PABLO, "Gil", 1);
 		viajero.asignarTarjetaEmbarque(regional.emitirNuevaTarjetaEmbarque());
 		regional.asignarPasajeroAVuelo(VUELO_SALIDA, viajero);
 		assertTrue(viajero.tieneTarjetaEmbarque());
@@ -422,7 +425,7 @@ public class AeropuertoTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testRealizarEmbarqueConTarjetaNulaEnArray() {
 		regional.addVuelo(vueloSalidaVll);
-		regional.asignarPasajeroAVuelo(VUELO_SALIDA, new Viajero(DNI_ANTONIO, NOMBRE_ANTONIO, "Gil", 1));
+		regional.asignarPasajeroAVuelo(VUELO_SALIDA, new Viajero(DNI_PABLO, NOMBRE_PABLO, "Gil", 1));
 		regional.realizarEmbarque(VUELO_SALIDA, new TarjetaEmbarque[] { null });
 	}
 
@@ -435,7 +438,7 @@ public class AeropuertoTest {
 
 	@Test
 	public void testRealizarEmbarqueAutomaticoEmiteTarjetaSiNoTiene() {
-		Viajero viajero = new Viajero(DNI_ANTONIO, NOMBRE_ANTONIO, "Gil", 1);
+		Viajero viajero = new Viajero(DNI_PABLO, NOMBRE_PABLO, "Gil", 1);
 		vueloSalidaVll.addViajero(viajero);
 		regional.addVuelo(vueloSalidaVll);
 		regional.realizarEmbarque(VUELO_SALIDA);
@@ -526,7 +529,5 @@ public class AeropuertoTest {
 		regional.addVuelo(vueloSalidaVll);
 		Aeropuerto copia = regional.clone();
 		assertTrue(copia.getVuelo(VUELO_SALIDA).tieneCintaAsignada(cintaExterna));
-	}
-	
-	
+	}	
 }

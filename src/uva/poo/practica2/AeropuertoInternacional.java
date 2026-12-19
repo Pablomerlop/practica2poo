@@ -98,6 +98,9 @@ public class AeropuertoInternacional extends Aeropuerto {
 	 * Evalúa la admisión del avión en función de la pista más larga disponible.
 	 * Admite aviones de pasajeros y de carga siempre que su pista necesaria no supere
 	 * la longitud máxima de pista del aeropuerto.
+	 * 
+	 * @param avion avión a evaluar (no nulo)
+	 * @return mensaje con el motivo de rechazo, o null si el avión es admitido
 	 */
 	@Override
 	protected String obtenerMotivoRechazoAvion(Avion avion) {

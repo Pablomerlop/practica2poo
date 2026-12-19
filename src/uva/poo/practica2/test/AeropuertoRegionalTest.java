@@ -2,10 +2,13 @@ package uva.poo.practica2.test;
 
 import static org.junit.Assert.*;
 
-import es.uva.inf.poo.maps.GPSCoordinate;
 import java.time.LocalDateTime;
+
 import org.junit.Before;
 import org.junit.Test;
+
+import es.uva.inf.poo.maps.GPSCoordinate;
+import uva.poo.practica2.Aeropuerto;
 import uva.poo.practica2.AeropuertoRegional;
 import uva.poo.practica2.Avion;
 import uva.poo.practica2.AvionCarga;
@@ -14,7 +17,6 @@ import uva.poo.practica2.AvionRegional;
 import uva.poo.practica2.CintaConvencional;
 import uva.poo.practica2.CintaEspecial;
 import uva.poo.practica2.Vuelo;
-import uva.poo.practica2.Aeropuerto;
 
 /**
  * Pruebas unitarias de la clase AeropuertoRegional.

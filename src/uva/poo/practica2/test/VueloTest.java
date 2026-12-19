@@ -324,6 +324,29 @@ public class VueloTest {
 		vueloCorto.cancelar();
 		assertFalse(vueloCorto.isRetrasado(salida.plusHours(3)));
 	}
+	
+	@Test
+	public void testIsRetrasadoEnHoraDeSalidaEsFalse() {
+		assertFalse(vueloCorto.isRetrasado(salida));
+	}
+
+	@Test
+	public void testIsRetrasadoPasadaLaHoraDeSalidaEsTrue() {
+		assertTrue(vueloCorto.isRetrasado(salida.plusMinutes(1)));
+	}
+
+	@Test
+	public void testIsRetrasadoTrasDespegarPuntualEsFalse() {
+		vueloCorto.registrarDespegue(salida);
+		assertFalse(vueloCorto.isRetrasado(salida.plusHours(2)));
+	}
+
+	@Test
+	public void testIsRetrasadoTrasDespegarTardeEsTrue() {
+		vueloCorto.registrarDespegue(salida.plusMinutes(15));
+		assertTrue(vueloCorto.isRetrasado(salida.plusMinutes(20)));
+	}
+
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testAddViajeroNulo() {

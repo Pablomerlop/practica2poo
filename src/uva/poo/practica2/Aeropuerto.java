@@ -125,7 +125,6 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		return Arrays.copyOf(original, original.length);
 	}
 
-
 	private ArrayList<CintaRecogida> clonarListaCintas(ArrayList<CintaRecogida> originales) {
 		ArrayList<CintaRecogida> copia = new ArrayList<>();
 		for (int i = 0; i < originales.size(); i++) {

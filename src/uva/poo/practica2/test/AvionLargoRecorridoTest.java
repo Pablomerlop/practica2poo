@@ -72,6 +72,17 @@ public class AvionLargoRecorridoTest {
 	public void testRedistribuirPlazasSuperaMaximo() {
 		avion.redistribuirPlazas(50, 50, 201);
 	}
+	
+	@Test(expected = IllegalArgumentException.class)
+	public void testRedistribuirPlazasPrimeraNegativa() {
+		avion.redistribuirPlazas(-1, 50, 100);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testRedistribuirPlazasTuristaNegativa() {
+		avion.redistribuirPlazas(10, 50, -1);
+	}
+
 
 	@Test
 	public void testPuedeCubrirCualquierDistanciaNoNegativa() {

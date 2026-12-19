@@ -243,6 +243,16 @@ public class CintaRecogidaTest {
 		assertTrue(maletaEstandar1.isRecogida());
 		assertTrue(copia.isRecogida());
 	}
+	
+	@Test
+	public void testRetirarMaletaConCopiaYaRecogidaNoFalla() {
+		cintaConvencional.depositarMaleta(maletaEstandar1);
+		Maleta copia = maletaEstandar1.clone();
+		copia.registrarRecogida(horaRecogida);
+		cintaConvencional.retirarMaleta(copia, horaRecogida);
+		assertTrue(maletaEstandar1.isRecogida());
+		assertFalse(cintaConvencional.contieneMaleta(maletaEstandar1));
+	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testRetirarMaletaNula() {
@@ -299,5 +309,10 @@ public class CintaRecogidaTest {
 	@Test
 	public void testEqualsConOtroTipoEsFalse() {
 		assertNotEquals(cintaConvencional, "C1");
+	}
+	
+	@Test
+	public void testEqualsReflexivo() {
+		assertEquals(cintaConvencional, cintaConvencional);
 	}
 }

@@ -378,4 +378,60 @@ public class ViajeroTest {
 		assertNotEquals(viajero, null);
 		assertNotEquals(viajero, "1234567Z");
 	}
+	
+	@Test
+	public void testFacturarMaletaBodegaConVueloAsignado() {
+		Vuelo vuelo = new Vuelo("V1", new AvionRegional("EC-R", "ATR", 5, 20, 500.0, 20, 1500.0),
+				LocalDateTime.of(2026, 10, 20, 10, 0), LocalDateTime.of(2026, 10, 20, 11, 0),
+				new GPSCoordinate(41.706111, -4.851944), new GPSCoordinate(40.471926, -3.56264));
+		vuelo.addViajero(viajero);
+		viajero.facturarMaleta(maletaEstandar);
+		assertEquals(1, vuelo.getNumeroMaletasBodega());
+	}
+
+	@Test
+	public void testFacturarMaletaCabinaConVueloAsignado() {
+		Vuelo vuelo = new Vuelo("V1", new AvionRegional("EC-R", "ATR", 5, 20, 500.0, 20, 1500.0),
+				LocalDateTime.of(2026, 10, 20, 10, 0), LocalDateTime.of(2026, 10, 20, 11, 0),
+				new GPSCoordinate(41.706111, -4.851944), new GPSCoordinate(40.471926, -3.56264));
+		vuelo.addViajero(viajero);
+		viajero.facturarMaleta(maletaCabina);
+		assertEquals(0, vuelo.getNumeroMaletasBodega());
+		assertEquals(1, vuelo.getNumeroMaletasTotales());
+	}
+
+	@Test
+	public void testRecogerMaletaConCopiaYaRecogidaNoFalla() {
+		viajero.facturarMaleta(maletaEstandar);
+		CintaRecogida cinta = new CintaConvencional("C1", 100.0, 5);
+		cinta.setOperativa(true);
+		cinta.depositarMaleta(maletaEstandar);
+		Maleta copia = maletaEstandar.clone();
+		copia.registrarRecogida(horaRecogida);
+		viajero.recogerMaleta(cinta, copia, horaRecogida);
+		assertTrue(maletaEstandar.isRecogida());
+		assertFalse(cinta.contieneMaleta(maletaEstandar));
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testEmbarcarConTarjetaYCredencialVacia() {
+		viajero.embarcar(tarjeta, "   ");
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void testEmbarcarConTarjetaCuandoYaEmbarco() {
+		viajero.embarcar(tarjeta, CLAVE_AUTORIZAR);
+		viajero.embarcar(new TarjetaEmbarque(CLAVE_CREAR), CLAVE_AUTORIZAR);
+	}
+
+	@Test
+	public void testEqualsReflexivo() {
+		assertEquals(viajero, viajero);
+	}
+
+	@Test
+	public void testToStringContieneIdentificador() {
+		assertTrue(viajero.toString().contains("1234567Z"));
+	}
+
 }

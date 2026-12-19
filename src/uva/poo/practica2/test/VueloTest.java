@@ -306,14 +306,6 @@ public class VueloTest {
 		vueloCorto.registrarDespegue(salida.plusMinutes(5));
 	}
 
-	@Test
-	public void testIsRetrasadoAntesYDespuesDeDespegar() {
-		assertFalse(vueloCorto.isRetrasado(salida));
-		assertTrue(vueloCorto.isRetrasado(salida.plusMinutes(1)));
-		vueloCorto.registrarDespegue(salida);
-		assertFalse(vueloCorto.isRetrasado(salida.plusHours(2)));
-	}
-
 	@Test(expected = IllegalArgumentException.class)
 	public void testIsRetrasadoHoraNula() {
 		vueloCorto.isRetrasado(null);

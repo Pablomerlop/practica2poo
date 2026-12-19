@@ -310,9 +310,12 @@ public abstract class CintaRecogida implements Identificable, Cloneable {
 		return this.identificador.equals(otra.identificador);
 	}
 
+	/**
+	 * Devuelve una representación textual del objeto.
+	 * Las subclases deben incluir sus atributos más relevantes.
+	 * 
+	 * @return representación en cadena del objeto
+	 */
 	@Override
-	public String toString() {
-		return "CintaRecogida [id=" + this.identificador + ", operativa=" + this.operativa
-				+ ", maletas=" + getNumMaletas() + "/" + this.maxMaletas + "]";
-	}
+	public abstract String toString();
 }

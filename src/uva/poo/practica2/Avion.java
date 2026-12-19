@@ -268,10 +268,12 @@ public abstract class Avion implements Identificable, Cloneable {
 		return this.matricula.equals(otro.matricula);
 	}
 
+	/**
+	 * Devuelve una representación textual del objeto.
+	 * Las subclases deben incluir sus atributos más relevantes.
+	 * 
+	 * @return representación en cadena del objeto
+	 */
 	@Override
-	public String toString() {
-		return "Avion [matricula=" + this.matricula + ", modelo=" + this.modelo
-				+ ", plazasActuales=" + getPlazasTotales() + "/" + this.capacidadMaximaPasajeros
-				+ ", pistaNecesaria=" + this.longitudPistaNecesaria + " m]";
-	}
+	public abstract String toString();
 }

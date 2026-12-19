@@ -710,36 +710,7 @@ public class Vuelo implements Identificable, Cloneable {
 	ArrayList<Viajero> getViajerosInternos() {
 		return this.viajeros;
 	}
-
-	Vuelo clonarParaAeropuerto(Aeropuerto aeropuertoOriginal, Aeropuerto nuevoAeropuerto,
-			ArrayList<CintaRecogida> nuevasCintas) {
-		try {
-			Vuelo copia = (Vuelo) super.clone();
-			copia.avion = this.avion.clone();
-			copia.viajeros = clonarListaViajeros(this.viajeros, copia);
-			copia.cintasAsignadas = new ArrayList<>();
-			for (int i = 0; i < this.cintasAsignadas.size(); i++) {
-				CintaRecogida cintaOriginal = this.cintasAsignadas.get(i);
-				CintaRecogida cintaEnCopia = buscarCintaPorId(nuevasCintas, cintaOriginal.getIdentificador());
-				if (cintaEnCopia != null) {
-					copia.cintasAsignadas.add(cintaEnCopia);
-				} else {
-					copia.cintasAsignadas.add(cintaOriginal.clone());
-				}
-			}
-			if (this.aeropuertoDestino == aeropuertoOriginal) {
-				copia.aeropuertoDestino = nuevoAeropuerto;
-			} else if (this.aeropuertoDestino != null) {
-				copia.aeropuertoDestino = this.aeropuertoDestino.copiaSinVuelos();
-			} else {
-				copia.aeropuertoDestino = null;
-			}
-			return copia;
-		} catch (CloneNotSupportedException e) {
-			throw new AssertionError(e);
-		}
-	}
-
+	
 	private CintaRecogida buscarCintaPorId(ArrayList<CintaRecogida> lista, String idCinta) {
 		for (int i = 0; i < lista.size(); i++) {
 			if (lista.get(i).getIdentificador().equals(idCinta)) {
@@ -749,6 +720,40 @@ public class Vuelo implements Identificable, Cloneable {
 		return null;
 	}
 
+	private Vuelo clonarBase() {
+		try {
+			Vuelo copia = (Vuelo) super.clone();
+			copia.avion = this.avion.clone();
+			copia.viajeros = clonarListaViajeros(this.viajeros, copia);
+			return copia;
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError(e);
+		}
+	}
+
+	Vuelo clonarParaAeropuerto(Aeropuerto aeropuertoOriginal, Aeropuerto nuevoAeropuerto,
+			ArrayList<CintaRecogida> nuevasCintas) {
+		Vuelo copia = clonarBase();
+		copia.cintasAsignadas = new ArrayList<>();
+		for (int i = 0; i < this.cintasAsignadas.size(); i++) {
+			CintaRecogida cintaOriginal = this.cintasAsignadas.get(i);
+			CintaRecogida cintaEnCopia = buscarCintaPorId(nuevasCintas, cintaOriginal.getIdentificador());
+			if (cintaEnCopia != null) {
+				copia.cintasAsignadas.add(cintaEnCopia);
+			} else {
+				copia.cintasAsignadas.add(cintaOriginal.clone());
+			}
+		}
+		if (this.aeropuertoDestino == aeropuertoOriginal) {
+			copia.aeropuertoDestino = nuevoAeropuerto;
+		} else if (this.aeropuertoDestino != null) {
+			copia.aeropuertoDestino = this.aeropuertoDestino.copiaSinVuelos();
+		} else {
+			copia.aeropuertoDestino = null;
+		}
+		return copia;
+	}
+
 	/**
 	 * Crea y devuelve una copia profunda del vuelo, su avión, sus viajeros y sus cintas asignadas.
 	 * 
@@ -756,18 +761,12 @@ public class Vuelo implements Identificable, Cloneable {
 	 */
 	@Override
 	public Vuelo clone() {
-		try {
-			Vuelo copia = (Vuelo) super.clone();
-			copia.avion = this.avion.clone();
-			copia.viajeros = clonarListaViajeros(this.viajeros, copia);
-			copia.cintasAsignadas = clonarListaCintas(this.cintasAsignadas);
-			if (this.aeropuertoDestino != null) {
-				copia.aeropuertoDestino = this.aeropuertoDestino.copiaSinVuelos();
-			}
-			return copia;
-		} catch (CloneNotSupportedException e) {
-			throw new AssertionError(e);
+		Vuelo copia = clonarBase();
+		copia.cintasAsignadas = clonarListaCintas(this.cintasAsignadas);
+		if (this.aeropuertoDestino != null) {
+			copia.aeropuertoDestino = this.aeropuertoDestino.copiaSinVuelos();
 		}
+		return copia;
 	}
 
 	@Override

@@ -726,15 +726,10 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 */
 	@Override
 	public Aeropuerto clone() {
-		try {
-			Aeropuerto copia = (Aeropuerto) super.clone();
-			copia.longitudesPistas = copiarArrayDoubles(this.longitudesPistas);
-			copia.cintas = clonarListaCintas(this.cintas);
-			copia.vuelos = clonarListaVuelos(this, this.vuelos, copia, copia.cintas);
-			return copia;
-		} catch (CloneNotSupportedException e) {
-			throw new AssertionError(e);
-		}
+		Aeropuerto copia = copiaSinVuelos();
+		copia.cintas = clonarListaCintas(this.cintas);
+		copia.vuelos = clonarListaVuelos(this, this.vuelos, copia, copia.cintas);
+		return copia;
 	}
 
 	@Override
@@ -749,10 +744,12 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		return this.codigoIATA.equals(otro.codigoIATA);
 	}
 
+	/**
+	 * Devuelve una representación textual del objeto.
+	 * Las subclases deben incluir sus atributos más relevantes.
+	 * 
+	 * @return representación en cadena del objeto
+	 */
 	@Override
-	public String toString() {
-		return "Aeropuerto [nombre=" + this.nombre + ", codigoIATA=" + this.codigoIATA
-				+ ", pais=" + this.pais + ", pistas=" + this.longitudesPistas.length
-				+ ", vuelos=" + this.vuelos.size() + ", cintas=" + this.cintas.size() + "]";
-	}
+	public abstract String toString();
 }

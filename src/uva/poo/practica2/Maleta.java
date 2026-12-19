@@ -184,9 +184,12 @@ public abstract class Maleta implements Identificable, Cloneable {
 		return this.identificador.equals(otra.identificador);
 	}
 
+	/**
+	 * Devuelve una representación textual del objeto.
+	 * Las subclases deben incluir sus atributos más relevantes.
+	 * 
+	 * @return representación en cadena del objeto
+	 */
 	@Override
-	public String toString() {
-		return "Maleta [id=" + this.identificador + ", peso=" + this.peso + " kg, dimensiones="
-				+ this.dimensiones + ", facturada=" + this.facturada + ", recogida=" + isRecogida() + "]";
-	}
+	public abstract String toString();
 }

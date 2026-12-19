@@ -181,6 +181,13 @@ public class AeropuertoTest {
 		regional.eliminarVuelo(VUELO_SALIDA);
 		assertEquals(0, regional.getVuelos().length);
 	}
+	
+	@Test
+	public void testEliminarVueloDeLlegadaDesvinculaAeropuertoDestino() {
+		regional.addVuelo(vueloLlegadaVll);
+		regional.eliminarVuelo(VUELO_LLEGADA);
+		assertFalse(vueloLlegadaVll.tieneAeropuertoDestino());
+	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testEliminarVueloInexistente() {
@@ -502,6 +509,25 @@ public class AeropuertoTest {
 	@Test
 	public void testEqualsConNuloEsFalse() {
 		assertNotEquals(regional, null);
+	}
+	
+	@Test
+	public void testEqualsDistintoIataMismaSubclaseEsFalse() {
+		Aeropuerto otroRegional = new AeropuertoRegional("Burgos", "RGS", "Villafría",
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 2, 2, 150.0);
+		assertNotEquals(regional, otroRegional);
+	}
+
+	@Test
+	public void testEqualsConOtroTipoEsFalse() {
+		assertNotEquals(regional, "VLL");
+	}
+	
+	@Test
+	public void testEqualsMismoIataMismaSubclaseEsTrue() {
+		Aeropuerto mismoIata = new AeropuertoRegional("Otro Nombre", "VLL", "Otra Calle",
+				coordMadrid, PAIS, new double[] { 2100.0 }, 2, 2, 200.0);
+		assertEquals(regional, mismoIata);
 	}
 
 	@Test

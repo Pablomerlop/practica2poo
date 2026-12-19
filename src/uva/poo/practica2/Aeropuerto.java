@@ -313,13 +313,17 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	}
 
 	/**
-	 * Elimina un vuelo registrado en el aeropuerto a partir de su código.
+	 * Elimina un vuelo registrado en el aeropuerto a partir de su código y desvincula
+	 * este aeropuerto como destino si el vuelo aterrizaba en él.
 	 * 
 	 * @param identificadorVuelo código del vuelo a eliminar
 	 * @throws IllegalArgumentException cuando el código es null o no corresponde a ningún vuelo registrado
 	 */
 	public void eliminarVuelo(String identificadorVuelo) {
-		eliminarElemento(this.vuelos, identificadorVuelo, ERROR_VUELO_NO_ENCONTRADO);
+		Vuelo eliminado = eliminarElemento(this.vuelos, identificadorVuelo, ERROR_VUELO_NO_ENCONTRADO);
+		if (eliminado.getPosicionLlegada().equals(this.coordenadas)) {
+			eliminado.asignarAeropuertoDestino(null);
+		}
 	}
 
 	/**
@@ -697,15 +701,14 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		throw new IllegalArgumentException(mensajeError);
 	}
 
-	private <E extends Identificable> void eliminarElemento(
+	private <E extends Identificable> E eliminarElemento(
 			ArrayList<E> lista, String idBuscado, String mensajeError) {
 		if (idBuscado == null) {
 			throw new IllegalArgumentException(ERROR_ID_NULO);
 		}
 		for (int i = 0; i < lista.size(); i++) {
 			if (lista.get(i).getIdentificador().equals(idBuscado)) {
-				lista.remove(i);
-				return;
+				return lista.remove(i);
 			}
 		}
 		throw new IllegalArgumentException(mensajeError);

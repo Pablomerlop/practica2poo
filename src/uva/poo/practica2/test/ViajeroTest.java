@@ -25,8 +25,8 @@ import uva.poo.practica2.Vuelo;
  */
 public class ViajeroTest {
 	private static final String DNI_PABLO = "1234567F";
-	private static final String NOMBRE_ANTONIO = "Pablo";
-	private static final String APELLIDOS_ANTONIO = "Merino Lopez";
+	private static final String NOMBRE_PABLO = "Pablo";
+	private static final String APELLIDOS_PABLO = "Merino Lopez";
 	private static final double ERROR_ADMISIBLE = 0.001;
 	private static final String CLAVE_CREAR = "J1M6Nv65_B1R8T3X";
 	private static final String CLAVE_AUTORIZAR = "G1bR13l1_A7k2M9P";
@@ -40,7 +40,7 @@ public class ViajeroTest {
 
 	@Before
 	public void setUp() {
-		viajero = new Viajero(DNI_PABLO, NOMBRE_ANTONIO, APELLIDOS_ANTONIO, 3);
+		viajero = new Viajero(DNI_PABLO, NOMBRE_PABLO, APELLIDOS_PABLO, 3);
 		maletaEstandar = new MaletaEstandar("M1", 15.0, "50x40x20");
 		maletaCabina = new MaletaCabina("M2", 8.0, "40x30x20");
 		equipajeEspecial = new EquipajeEspecial("M3", 25.0, "140x30x30", "Esquís");
@@ -51,8 +51,8 @@ public class ViajeroTest {
 	@Test
 	public void testEstadoInicialDatosPersonales() {
 		assertEquals(DNI_PABLO, viajero.getIdentificador());
-		assertEquals(NOMBRE_ANTONIO, viajero.getNombre());
-		assertEquals(APELLIDOS_ANTONIO, viajero.getApellidos());
+		assertEquals(NOMBRE_PABLO, viajero.getNombre());
+		assertEquals(APELLIDOS_PABLO, viajero.getApellidos());
 	}
 
 	@Test
@@ -79,43 +79,43 @@ public class ViajeroTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaDniNulo() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero(null, NOMBRE_ANTONIO, APELLIDOS_ANTONIO, 1);
+		Viajero v = new Viajero(null, NOMBRE_PABLO, APELLIDOS_PABLO, 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaDniVacio() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero("  ", NOMBRE_ANTONIO, APELLIDOS_ANTONIO, 1);
+		Viajero v = new Viajero("  ", NOMBRE_PABLO, APELLIDOS_PABLO, 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaNombreNulo() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero(DNI_PABLO, null, APELLIDOS_ANTONIO, 1);
+		Viajero v = new Viajero(DNI_PABLO, null, APELLIDOS_PABLO, 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaNombreVacio() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero(DNI_PABLO, "   ", APELLIDOS_ANTONIO, 1);
+		Viajero v = new Viajero(DNI_PABLO, "   ", APELLIDOS_PABLO, 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaApellidosNulos() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero(DNI_PABLO, NOMBRE_ANTONIO, null, 1);
+		Viajero v = new Viajero(DNI_PABLO, NOMBRE_PABLO, null, 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaApellidosVacios() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero(DNI_PABLO, NOMBRE_ANTONIO, "   ", 1);
+		Viajero v = new Viajero(DNI_PABLO, NOMBRE_PABLO, "   ", 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaMaxMaletasNegativo() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero(DNI_PABLO, NOMBRE_ANTONIO, APELLIDOS_ANTONIO, -1);
+		Viajero v = new Viajero(DNI_PABLO, NOMBRE_PABLO, APELLIDOS_PABLO, -1);
 	}
 
 	@Test(expected = IllegalStateException.class)
@@ -376,7 +376,7 @@ public class ViajeroTest {
 	@Test
 	public void testEqualsPorIdentificador() {
 		Viajero igual = new Viajero(DNI_PABLO, "Otro", "Nombre", 0);
-		Viajero distinto = new Viajero("9999999X", NOMBRE_ANTONIO, APELLIDOS_ANTONIO, 3);
+		Viajero distinto = new Viajero("9999999X", NOMBRE_PABLO, APELLIDOS_PABLO, 3);
 		assertEquals(viajero, igual);
 		assertNotEquals(viajero, distinto);
 		assertNotEquals(viajero, null);

@@ -95,9 +95,6 @@ public class AeropuertoRegional extends Aeropuerto {
 
 	@Override
 	protected void validarAdmisionAvion(Avion avion) {
-		if (avion == null) {
-			throw new IllegalArgumentException("El avión no puede ser null.");
-		}
 		if (avion.esDeCarga()) {
 			throw new IllegalArgumentException("El aeropuerto regional no admite aviones de carga.");
 		}

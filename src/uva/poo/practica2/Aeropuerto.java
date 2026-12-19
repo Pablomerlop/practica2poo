@@ -248,7 +248,7 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 * Verifica la admisión de un avión y lanza una excepción indicando el motivo si es rechazado.
 	 * Las subclases deben garantizar que el rechazo coincida con admiteAvion(avion) == false.
 	 * 
-	 * @param avion avión a validar
+	 * @param avion avión a validar (no nulo)
 	 * @throws IllegalArgumentException cuando avion == null o el aeropuerto no admite dicho avión
 	 */
 	protected abstract void validarAdmisionAvion(Avion avion);
@@ -656,9 +656,6 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	}
 
 	private <E extends Identificable> boolean existeElemento(ArrayList<E> lista, String idBuscado) {
-		if (idBuscado == null) {
-			throw new IllegalArgumentException(ERROR_ID_NULO);
-		}
 		for (int i = 0; i < lista.size(); i++) {
 			if (lista.get(i).getIdentificador().equals(idBuscado)) {
 				return true;

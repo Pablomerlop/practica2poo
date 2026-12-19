@@ -60,10 +60,6 @@ public class AvionCarga extends Avion {
 			throw new IllegalArgumentException(
 					"Un avión de carga no dispone de plazas en primera clase ni business.");
 		}
-		if (nuevasTurista > CAPACIDAD_MAXIMA_PASAJEROS) {
-			throw new IllegalArgumentException(
-					"Un avión de carga no puede superar " + CAPACIDAD_MAXIMA_PASAJEROS + " pasajeros.");
-		}
 	}
 
 	@Override

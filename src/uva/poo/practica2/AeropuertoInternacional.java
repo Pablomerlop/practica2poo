@@ -104,9 +104,6 @@ public class AeropuertoInternacional extends Aeropuerto {
 
 	@Override
 	protected void validarAdmisionAvion(Avion avion) {
-		if (avion == null) {
-			throw new IllegalArgumentException("El avión no puede ser null.");
-		}
 		if (avion.getLongitudPistaNecesaria() > getLongitudPistaMaxima()) {
 			throw new IllegalArgumentException(
 					"El aeropuerto internacional no dispone de pista suficiente para el avión asignado.");

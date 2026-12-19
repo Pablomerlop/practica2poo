@@ -25,8 +25,10 @@ import uva.poo.practica2.Vuelo;
  * @author seraran
  */
 public class AeropuertoInternacionalTest {
-
+	private static final String NOMBRE_BARAJAS = "Barajas";
+	private static final String PAIS = "España";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private GPSCoordinate coordMadrid;
 	private GPSCoordinate coordNuevaYork;
 	private AeropuertoInternacional aeropuerto;
@@ -39,8 +41,8 @@ public class AeropuertoInternacionalTest {
 	public void setUp() {
 		coordMadrid = new GPSCoordinate(40.471926, -3.56264);
 		coordNuevaYork = new GPSCoordinate(40.641311, -73.778139);
-		aeropuerto = new AeropuertoInternacional("Barajas", "MAD", "Av. Hispanidad",
-				coordMadrid, "España", new double[] { 3600.0, 4000.0 }, 5, 6, 500.0, 3.0);
+		aeropuerto = new AeropuertoInternacional(NOMBRE_BARAJAS, "MAD", "Av. Hispanidad",
+				coordMadrid, PAIS, new double[] { 3600.0, 4000.0 }, 5, 6, 500.0, 3.0);
 
 		avionRegional = new AvionRegional("EC-REG", "CRJ-900", 10, 50, 1500.0, 80, 2100.0);
 		avionLargo = new AvionLargoRecorrido("EC-LRG", "A350", 20, 40, 200, 12000.0, 300, 4000.0);
@@ -58,22 +60,22 @@ public class AeropuertoInternacionalTest {
 	@Test
 	public void testInicializacionValidaPistasLimiteInferiorAvlInf() {
 		AeropuertoInternacional a = new AeropuertoInternacional("El Prat", "BCN", "Prat",
-				coordMadrid, "España", new double[] { 3500.1, 3500.1 }, 2, 2, 100.0, 0.5);
+				coordMadrid, PAIS, new double[] { 3500.1, 3500.1 }, 2, 2, 100.0, 0.5);
 		assertEquals(2, a.getNumPistas());
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaMenosDeDosPistasAvlInf() {
 		@SuppressWarnings("unused")
-		AeropuertoInternacional a = new AeropuertoInternacional("Barajas", "MAD", "Av",
-				coordMadrid, "España", new double[] { 3800.0 }, 2, 2, 500.0, 3.0);
+		AeropuertoInternacional a = new AeropuertoInternacional(NOMBRE_BARAJAS, "MAD", "Av",
+				coordMadrid, PAIS, new double[] { 3800.0 }, 2, 2, 500.0, 3.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPistaIgualALimiteAvlInf() {
 		@SuppressWarnings("unused")
-		AeropuertoInternacional a = new AeropuertoInternacional("Barajas", "MAD", "Av",
-				coordMadrid, "España",
+		AeropuertoInternacional a = new AeropuertoInternacional(NOMBRE_BARAJAS, "MAD", "Av",
+				coordMadrid, PAIS,
 				new double[] { AeropuertoInternacional.LONGITUD_MINIMA_PISTA_LARGA, 4000.0 },
 				2, 2, 500.0, 3.0);
 	}
@@ -81,15 +83,15 @@ public class AeropuertoInternacionalTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaTasaFijaCeroAvlInf() {
 		@SuppressWarnings("unused")
-		AeropuertoInternacional a = new AeropuertoInternacional("Barajas", "MAD", "Av",
-				coordMadrid, "España", new double[] { 3600.0, 4000.0 }, 2, 2, 0.0, 3.0);
+		AeropuertoInternacional a = new AeropuertoInternacional(NOMBRE_BARAJAS, "MAD", "Av",
+				coordMadrid, PAIS, new double[] { 3600.0, 4000.0 }, 2, 2, 0.0, 3.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaImportePorKgCeroAvlInf() {
 		@SuppressWarnings("unused")
-		AeropuertoInternacional a = new AeropuertoInternacional("Barajas", "MAD", "Av",
-				coordMadrid, "España", new double[] { 3600.0, 4000.0 }, 2, 2, 500.0, 0.0);
+		AeropuertoInternacional a = new AeropuertoInternacional(NOMBRE_BARAJAS, "MAD", "Av",
+				coordMadrid, PAIS, new double[] { 3600.0, 4000.0 }, 2, 2, 500.0, 0.0);
 	}
 
 	@Test

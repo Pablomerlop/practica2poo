@@ -13,13 +13,15 @@ import uva.poo.practica2.AvionCarga;
  * @author seraran
  */
 public class AvionCargaTest {
-
+	private static final String MATRICULA = "EC-CRG";
+	private static final String MODELO_CORTO = "B747F";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private AvionCarga avion;
 
 	@Before
 	public void setUp() {
-		avion = new AvionCarga("EC-CRG", "Boeing 747F", 4, 40000.0, 500, 3300.0);
+		avion = new AvionCarga(MATRICULA, "Boeing 747F", 4, 40000.0, 500, 3300.0);
 	}
 
 	@Test
@@ -33,7 +35,7 @@ public class AvionCargaTest {
 
 	@Test
 	public void testInicializacionValidaMaximoPasajerosAvlSup() {
-		AvionCarga maxPasajeros = new AvionCarga("EC-C10", "B747F",
+		AvionCarga maxPasajeros = new AvionCarga("EC-C10", MODELO_CORTO,
 				AvionCarga.CAPACIDAD_MAXIMA_PASAJEROS, 10000.0, 100, 3200.0);
 		assertEquals(10, maxPasajeros.getCapacidadMaximaPasajeros());
 	}
@@ -41,27 +43,27 @@ public class AvionCargaTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPasajerosNegativos() {
 		@SuppressWarnings("unused")
-		AvionCarga a = new AvionCarga("EC-CRG", "B747F", -1, 10000.0, 100, 3200.0);
+		AvionCarga a = new AvionCarga(MATRICULA, MODELO_CORTO, -1, 10000.0, 100, 3200.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaExcedeMaxPasajerosAvlSup() {
 		@SuppressWarnings("unused")
-		AvionCarga a = new AvionCarga("EC-CRG", "B747F",
+		AvionCarga a = new AvionCarga(MATRICULA, MODELO_CORTO,
 				AvionCarga.CAPACIDAD_MAXIMA_PASAJEROS + 1, 10000.0, 100, 3200.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaEquipajeMenorAlMinimoAvlInf() {
 		@SuppressWarnings("unused")
-		AvionCarga a = new AvionCarga("EC-CRG", "B747F", 2,
+		AvionCarga a = new AvionCarga(MATRICULA, MODELO_CORTO, 2,
 				AvionCarga.EQUIPAJE_MINIMO_KG - 0.1, 100, 3200.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPistaMenorAlMinimoAvlInf() {
 		@SuppressWarnings("unused")
-		AvionCarga a = new AvionCarga("EC-CRG", "B747F", 2, 10000.0, 100, 2999.9);
+		AvionCarga a = new AvionCarga(MATRICULA, MODELO_CORTO, 2, 10000.0, 100, 2999.9);
 	}
 
 	@Test
@@ -138,6 +140,6 @@ public class AvionCargaTest {
 	@Test
 	public void testToStringContieneClaseYMatricula() {
 		assertTrue(avion.toString().contains("AvionCarga"));
-		assertTrue(avion.toString().contains("EC-CRG"));
+		assertTrue(avion.toString().contains(MATRICULA));
 	}
 }

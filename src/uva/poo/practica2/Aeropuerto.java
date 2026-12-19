@@ -752,10 +752,15 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 	 */
 	@Override
 	public Aeropuerto clone() {
-		Aeropuerto copia = copiaSinVuelos();
-		copia.cintas = clonarListaCintas(this.cintas);
-		copia.vuelos = clonarListaVuelos(this, this.vuelos, copia, copia.cintas);
-		return copia;
+		try {
+			Aeropuerto copia = (Aeropuerto) super.clone();
+			copia.longitudesPistas = copiarArrayDoubles(this.longitudesPistas);
+			copia.cintas = clonarListaCintas(this.cintas);
+			copia.vuelos = clonarListaVuelos(this, this.vuelos, copia, copia.cintas);
+			return copia;
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError(e);
+		}
 	}
 
 	@Override

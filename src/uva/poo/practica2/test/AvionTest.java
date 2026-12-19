@@ -16,23 +16,24 @@ import uva.poo.practica2.AvionRegional;
  * @author seraran
  */
 public class AvionTest {
-
+	private static final String MATRICULA_REGIONAL = "EC-REG";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private Avion regional;
 	private Avion largoRecorrido;
 	private Avion carga;
 
 	@Before
 	public void setUp() {
-		regional = new AvionRegional("EC-REG", "ATR 72", 10, 60, 1500.0, 80, 1800.0);
+		regional = new AvionRegional(MATRICULA_REGIONAL, "ATR 72", 10, 60, 1500.0, 80, 1800.0);
 		largoRecorrido = new AvionLargoRecorrido("EC-LRG", "Airbus A350", 20, 40, 200, 12000.0, 400, 3200.0);
 		carga = new AvionCarga("EC-CRG", "Boeing 747F", 4, 50000.0, 1000, 3400.0);
 	}
 
 	@Test
 	public void testGetIdentificadorCoincideConMatricula() {
-		assertEquals("EC-REG", regional.getIdentificador());
-		assertEquals("EC-REG", regional.getMatricula());
+		assertEquals(MATRICULA_REGIONAL, regional.getIdentificador());
+		assertEquals(MATRICULA_REGIONAL, regional.getMatricula());
 	}
 
 	@Test
@@ -128,13 +129,13 @@ public class AvionTest {
 
 	@Test
 	public void testEqualsMismaMatriculaYMismaSubclase() {
-		Avion otro = new AvionRegional("EC-REG", "Otro modelo", 1, 1, 500.0, 10, 1500.0);
+		Avion otro = new AvionRegional(MATRICULA_REGIONAL, "Otro modelo", 1, 1, 500.0, 10, 1500.0);
 		assertEquals(regional, otro);
 	}
 
 	@Test
 	public void testEqualsMismaMatriculaDistintaSubclaseEsFalse() {
-		Avion otroTipo = new AvionCarga("EC-REG", "Boeing 747F", 0, 50000.0, 500, 3200.0);
+		Avion otroTipo = new AvionCarga(MATRICULA_REGIONAL, "Boeing 747F", 0, 50000.0, 500, 3200.0);
 		assertNotEquals(regional, otroTipo);
 	}
 
@@ -151,7 +152,7 @@ public class AvionTest {
 
 	@Test
 	public void testEqualsConOtroTipoEsFalse() {
-		assertNotEquals(regional, "EC-REG");
+		assertNotEquals(regional, MATRICULA_REGIONAL);
 	}
 
 	@Test

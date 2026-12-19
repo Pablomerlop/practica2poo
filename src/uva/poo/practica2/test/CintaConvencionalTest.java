@@ -73,7 +73,7 @@ public class CintaConvencionalTest {
 	}
 
 	@Test
-	public void testrequiereInfraestructuraEspecialEsFalse() {
+	public void testRequiereInfraestructuraEspecialEsFalse() {
 		assertFalse(cinta.requiereInfraestructuraEspecial());
 	}
 

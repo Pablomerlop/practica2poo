@@ -30,8 +30,14 @@ import uva.poo.practica2.Vuelo;
  * @author seraran
  */
 public class VueloTest {
-
+	private static final String CODIGO_CORTO = "REG01";
+	private static final String NOMBRE_BARAJAS = "Barajas";
+	private static final String DIR_BARAJAS = "Av. Hispanidad";
+	private static final String PAIS = "España";
+	private static final String DIM_ESTANDAR = "50x40x20";
+	private static final String DIM_CABINA = "40x30x20";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private GPSCoordinate coordValladolid;
 	private GPSCoordinate coordMadrid;
 	private GPSCoordinate coordNuevaYork;
@@ -40,7 +46,6 @@ public class VueloTest {
 	private LocalDateTime llegadaNocturna;
 	private Avion avionRegional;
 	private Avion avionLargo;
-	private Avion avionCarga;
 	private Vuelo vueloCorto;
 	private Vuelo vueloLargo;
 	private Vuelo vueloCarga;
@@ -56,9 +61,9 @@ public class VueloTest {
 
 		avionRegional = new AvionRegional("EC-REG", "CRJ-900", 1, 2, 100.0, 2, 2200.0);
 		avionLargo = new AvionLargoRecorrido("EC-LRG", "A350", 2, 2, 4, 500.0, 10, 3200.0);
-		avionCarga = new AvionCarga("EC-CRG", "B747F", 2, 20000.0, 500, 3300.0);
+		Avion avionCarga = new AvionCarga("EC-CRG", "B747F", 2, 20000.0, 500, 3300.0);
 
-		vueloCorto = new Vuelo("REG01", avionRegional, salida, llegadaDiurna, coordValladolid, coordMadrid);
+		vueloCorto = new Vuelo(CODIGO_CORTO, avionRegional, salida, llegadaDiurna, coordValladolid, coordMadrid);
 		vueloLargo = new Vuelo("LRG01", avionLargo, salida, llegadaDiurna, coordMadrid, coordNuevaYork);
 		vueloCarga = new Vuelo("CRG01", avionCarga, salida, llegadaDiurna, coordMadrid, coordNuevaYork);
 	}
@@ -209,8 +214,8 @@ public class VueloTest {
 
 	@Test
 	public void testSetPosicionLlegadaDesvinculaAeropuertoDestinoSiCambiaCoordenada() {
-		Aeropuerto destino = new AeropuertoInternacional("Barajas", "MAD", "Av. Hispanidad",
-				coordMadrid, "España", new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.0);
+		Aeropuerto destino = new AeropuertoInternacional(NOMBRE_BARAJAS, "MAD", DIR_BARAJAS,
+				coordMadrid, PAIS, new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.0);
 		destino.addVuelo(vueloCorto);
 		vueloCorto.setPosicionLlegada(new GPSCoordinate(41.623071, -4.749593));
 		assertFalse(vueloCorto.tieneAeropuertoDestino());
@@ -218,8 +223,8 @@ public class VueloTest {
 
 	@Test
 	public void testSetPosicionLlegadaMismaCoordenadaConservaAeropuertoDestino() {
-		Aeropuerto destino = new AeropuertoInternacional("Barajas", "MAD", "Av. Hispanidad",
-				coordMadrid, "España", new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.0);
+		Aeropuerto destino = new AeropuertoInternacional(NOMBRE_BARAJAS, "MAD", DIR_BARAJAS,
+				coordMadrid, PAIS, new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.0);
 		destino.addVuelo(vueloCorto);
 		vueloCorto.setPosicionLlegada(new GPSCoordinate(40.471926, -3.56264));
 		assertTrue(vueloCorto.tieneAeropuertoDestino());
@@ -364,7 +369,7 @@ public class VueloTest {
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
 		vueloCorto.addViajero(viajero);
 		vueloCorto.cancelar();
-		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, "40x30x20"));
+		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, DIM_CABINA));
 	}
 
 	@Test(expected = IllegalStateException.class)
@@ -372,18 +377,18 @@ public class VueloTest {
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
 		vueloCorto.addViajero(viajero);
 		vueloCorto.registrarDespegue(salida);
-		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, "40x30x20"));
+		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, DIM_CABINA));
 	}
 
 	@Test(expected = IllegalStateException.class)
 	public void testAddViajeroSuperaMaxMaletasBodegaAvion() {
 		Viajero v1 = new Viajero("111A", "Ana", "Gil", 2);
-		v1.facturarMaleta(new MaletaEstandar("M1", 10.0, "40x30x20"));
-		v1.facturarMaleta(new MaletaEstandar("M2", 10.0, "40x30x20"));
+		v1.facturarMaleta(new MaletaEstandar("M1", 10.0, DIM_CABINA));
+		v1.facturarMaleta(new MaletaEstandar("M2", 10.0, DIM_CABINA));
 		vueloCorto.addViajero(v1);
 
 		Viajero v2 = new Viajero("222B", "Luis", "Paz", 1);
-		v2.facturarMaleta(new MaletaEstandar("M3", 10.0, "40x30x20"));
+		v2.facturarMaleta(new MaletaEstandar("M3", 10.0, DIM_CABINA));
 		vueloCorto.addViajero(v2);
 	}
 
@@ -397,9 +402,9 @@ public class VueloTest {
 	@Test
 	public void testMaletaCabinaNoConsumeBultosDeBodega() {
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 3);
-		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, "50x40x20"));
-		viajero.facturarMaleta(new MaletaEstandar("M2", 10.0, "50x40x20"));
-		viajero.facturarMaleta(new MaletaCabina("MC1", 5.0, "40x30x20"));
+		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, DIM_ESTANDAR));
+		viajero.facturarMaleta(new MaletaEstandar("M2", 10.0, DIM_ESTANDAR));
+		viajero.facturarMaleta(new MaletaCabina("MC1", 5.0, DIM_CABINA));
 		vueloCorto.addViajero(viajero);
 		assertEquals(3, vueloCorto.getNumeroMaletasTotales());
 		assertEquals(2, vueloCorto.getNumeroMaletasBodega());
@@ -410,8 +415,8 @@ public class VueloTest {
 		Avion avionPequeno = new AvionRegional("EC-PEQ", "ATR", 1, 2, 30.0, 2, 2000.0);
 		Vuelo vuelo = new Vuelo("PEQ01", avionPequeno, salida, llegadaDiurna, coordValladolid, coordMadrid);
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 3);
-		viajero.facturarMaleta(new MaletaEstandar("M1", 25.0, "50x40x20"));
-		viajero.facturarMaleta(new MaletaCabina("MC1", 8.0, "40x30x20"));
+		viajero.facturarMaleta(new MaletaEstandar("M1", 25.0, DIM_ESTANDAR));
+		viajero.facturarMaleta(new MaletaCabina("MC1", 8.0, DIM_CABINA));
 		vuelo.addViajero(viajero);
 		assertEquals(25.0, vuelo.getPesoEquipajeBodega(), ERROR_ADMISIBLE);
 		assertEquals(33.0, vuelo.getPesoTotalEquipaje(), ERROR_ADMISIBLE);
@@ -504,8 +509,8 @@ public class VueloTest {
 	@Test
 	public void testDescargaEnCintasDistribuyePorTipoYOmiteCabina() {
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 3);
-		Maleta estandar = new MaletaEstandar("M1", 20.0, "50x40x20");
-		Maleta cabina = new MaletaCabina("MC1", 8.0, "40x30x20");
+		Maleta estandar = new MaletaEstandar("M1", 20.0, DIM_ESTANDAR);
+		Maleta cabina = new MaletaCabina("MC1", 8.0, DIM_CABINA);
 		Maleta especial = new EquipajeEspecial("EE1", 35.0, "150x40x30", "Bicicleta");
 		viajero.facturarMaleta(estandar);
 		viajero.facturarMaleta(cabina);
@@ -533,7 +538,7 @@ public class VueloTest {
 	@Test(expected = IllegalStateException.class)
 	public void testDescargaFallaSinCintaCompatibleParaEspecial() {
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 2);
-		viajero.facturarMaleta(new MaletaEstandar("M1", 15.0, "50x40x20"));
+		viajero.facturarMaleta(new MaletaEstandar("M1", 15.0, DIM_ESTANDAR));
 		viajero.facturarMaleta(new EquipajeEspecial("EE1", 30.0, "140x30x30", "Esquís"));
 		vueloLargo.addViajero(viajero);
 
@@ -547,8 +552,8 @@ public class VueloTest {
 	@Test(expected = IllegalStateException.class)
 	public void testDescargaFallaSinHuecosEnCintaAsignada() {
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 2);
-		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, "50x40x20"));
-		viajero.facturarMaleta(new MaletaEstandar("M2", 10.0, "50x40x20"));
+		viajero.facturarMaleta(new MaletaEstandar("M1", 10.0, DIM_ESTANDAR));
+		viajero.facturarMaleta(new MaletaEstandar("M2", 10.0, DIM_ESTANDAR));
 		vueloCorto.addViajero(viajero);
 
 		CintaRecogida cintaPequena = new CintaConvencional("CC1", 100.0, 1);
@@ -561,7 +566,7 @@ public class VueloTest {
 	@Test(expected = IllegalStateException.class)
 	public void testDescargaFallaSuperandoPesoLibreDeCintaAsignada() {
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
-		viajero.facturarMaleta(new MaletaEstandar("M1", 25.0, "50x40x20"));
+		viajero.facturarMaleta(new MaletaEstandar("M1", 25.0, DIM_ESTANDAR));
 		vueloCorto.addViajero(viajero);
 
 		CintaRecogida cintaPocoPeso = new CintaConvencional("CC1", 20.0, 5);
@@ -573,10 +578,10 @@ public class VueloTest {
 
 	@Test
 	public void testTasaAterrizajeEnAeropuertoInternacional() {
-		Aeropuerto destino = new AeropuertoInternacional("Barajas", "MAD", "Av. Hispanidad",
-				coordMadrid, "España", new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.5);
+		Aeropuerto destino = new AeropuertoInternacional(NOMBRE_BARAJAS, "MAD", DIR_BARAJAS,
+				coordMadrid, PAIS, new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.5);
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 1);
-		viajero.facturarMaleta(new MaletaEstandar("M1", 20.0, "50x40x20"));
+		viajero.facturarMaleta(new MaletaEstandar("M1", 20.0, DIM_ESTANDAR));
 		vueloCorto.addViajero(viajero);
 		destino.addVuelo(vueloCorto);
 		assertEquals(550.0, vueloCorto.getTasaAterrizaje(), ERROR_ADMISIBLE);
@@ -585,7 +590,7 @@ public class VueloTest {
 	@Test
 	public void testTasaAterrizajeEnAeropuertoRegionalDiurno() {
 		Aeropuerto destino = new AeropuertoRegional("Villanubla", "VLL", "Carretera",
-				coordValladolid, "España", new double[] { 2500.0 }, 5, 3, 200.0);
+				coordValladolid, PAIS, new double[] { 2500.0 }, 5, 3, 200.0);
 		Vuelo llegadaVll = new Vuelo("REG02", avionRegional, salida, llegadaDiurna, coordMadrid, coordValladolid);
 		destino.addVuelo(llegadaVll);
 		assertEquals(200.0, llegadaVll.getTasaAterrizaje(), ERROR_ADMISIBLE);
@@ -594,7 +599,7 @@ public class VueloTest {
 	@Test
 	public void testTasaAterrizajeEnAeropuertoRegionalFueraHorario() {
 		Aeropuerto destino = new AeropuertoRegional("Villanubla", "VLL", "Carretera",
-				coordValladolid, "España", new double[] { 2500.0 }, 5, 3, 200.0);
+				coordValladolid, PAIS, new double[] { 2500.0 }, 5, 3, 200.0);
 		Vuelo llegadaNoche = new Vuelo("REG03", avionRegional, salida, llegadaNocturna, coordMadrid, coordValladolid);
 		destino.addVuelo(llegadaNoche);
 		assertEquals(1600.0, llegadaNoche.getTasaAterrizaje(), ERROR_ADMISIBLE);
@@ -644,8 +649,8 @@ public class VueloTest {
 	public void testConstructorCopiaEsProfundo() {
 		Viajero viajero = new Viajero("111A", "Ana", "Gil", 2);
 		vueloCorto.addViajero(viajero);
-		Aeropuerto destino = new AeropuertoInternacional("Barajas", "MAD", "Av. Hispanidad",
-				coordMadrid, "España", new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.0);
+		Aeropuerto destino = new AeropuertoInternacional(NOMBRE_BARAJAS, "MAD", DIR_BARAJAS,
+				coordMadrid, PAIS, new double[] { 3800.0, 4100.0 }, 5, 5, 500.0, 2.0);
 		destino.addVuelo(vueloCorto);
 
 		Vuelo copia = new Vuelo(vueloCorto);
@@ -688,16 +693,16 @@ public class VueloTest {
 
 	@Test
 	public void testEqualsPorCodigo() {
-		Vuelo igual = new Vuelo("REG01", avionLargo, salida, llegadaNocturna, coordMadrid, coordNuevaYork);
+		Vuelo igual = new Vuelo(CODIGO_CORTO, avionLargo, salida, llegadaNocturna, coordMadrid, coordNuevaYork);
 		assertEquals(vueloCorto, igual);
 		assertNotEquals(vueloCorto, vueloLargo);
 		assertNotEquals(vueloCorto, null);
-		assertNotEquals(vueloCorto, "REG01");
+		assertNotEquals(vueloCorto, CODIGO_CORTO);
 	}
 
 	@Test
 	public void testToStringContieneCodigoYMatricula() {
-		assertTrue(vueloCorto.toString().contains("REG01"));
+		assertTrue(vueloCorto.toString().contains(CODIGO_CORTO));
 		assertTrue(vueloCorto.toString().contains("EC-REG"));
 	}
 }

@@ -18,8 +18,9 @@ import uva.poo.practica2.Viajero;
  * @author seraran
  */
 public class MaletaTest {
-
+	private static final String DIM_ESTANDAR = "50x40x20";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private Maleta maletaEstandar;
 	private Maleta maletaCabina;
 	private Maleta equipajeEspecial;
@@ -27,7 +28,7 @@ public class MaletaTest {
 
 	@Before
 	public void setUp() {
-		maletaEstandar = new MaletaEstandar("M001", 20.5, "50x40x20");
+		maletaEstandar = new MaletaEstandar("M001", 20.5, DIM_ESTANDAR);
 		maletaCabina = new MaletaCabina("M002", 8.0, "40x30x20");
 		equipajeEspecial = new EquipajeEspecial("M003", 35.0, "120x40x30", "Bicicleta");
 		fechaRecogida = LocalDateTime.of(2026, 10, 20, 14, 30);
@@ -42,7 +43,7 @@ public class MaletaTest {
 	@Test
 	public void testGetDimensionesEliminaEspacios() {
 		Maleta m = new MaletaEstandar("M100", 10.0, "  50x40x20  ");
-		assertEquals("50x40x20", m.getDimensiones());
+		assertEquals(DIM_ESTANDAR, m.getDimensiones());
 	}
 
 	@Test
@@ -126,17 +127,17 @@ public class MaletaTest {
 	}
 
 	@Test
-	public void testMaletaEstandarNorequiereManipulacionEspecial() {
+	public void testMaletaEstandarNoRequiereManipulacionEspecial() {
 		assertFalse(maletaEstandar.requiereManipulacionEspecial());
 	}
 
 	@Test
-	public void testMaletaCabinaNorequiereManipulacionEspecial() {
+	public void testMaletaCabinaNoRequiereManipulacionEspecial() {
 		assertFalse(maletaCabina.requiereManipulacionEspecial());
 	}
 
 	@Test
-	public void testEquipajeEspecialrequiereManipulacionEspecial() {
+	public void testEquipajeEspecialRequiereManipulacionEspecial() {
 		assertTrue(equipajeEspecial.requiereManipulacionEspecial());
 	}
 
@@ -167,7 +168,7 @@ public class MaletaTest {
 
 	@Test
 	public void testEqualsDistintoIdentificador() {
-		Maleta distinta = new MaletaEstandar("M999", 20.5, "50x40x20");
+		Maleta distinta = new MaletaEstandar("M999", 20.5, DIM_ESTANDAR);
 		assertNotEquals(maletaEstandar, distinta);
 	}
 

@@ -23,8 +23,9 @@ import uva.poo.practica2.Aeropuerto;
  * @author seraran
  */
 public class AeropuertoRegionalTest {
-
+	private static final String PAIS = "España";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private GPSCoordinate coordVillanubla;
 	private GPSCoordinate coordMadrid;
 	private AeropuertoRegional aeropuerto;
@@ -38,7 +39,7 @@ public class AeropuertoRegionalTest {
 		coordVillanubla = new GPSCoordinate(41.706111, -4.851944);
 		coordMadrid = new GPSCoordinate(40.471926, -3.56264);
 		aeropuerto = new AeropuertoRegional("Villanubla", "VLL", "Carretera Adanero",
-				coordVillanubla, "España", new double[] { 2000.0, 2500.0 }, 4, 3, 180.0);
+				coordVillanubla, PAIS, new double[] { 2000.0, 2500.0 }, 4, 3, 180.0);
 
 		avionRegionalValido = new AvionRegional("EC-R1", "ATR 72", 10, 50, 1500.0, 60, 2500.0);
 		avionRegionalPistaLarga = new AvionRegional("EC-R2", "Embraer", 10, 60, 1500.0, 60, 2600.0);
@@ -55,7 +56,7 @@ public class AeropuertoRegionalTest {
 	@Test
 	public void testInicializacionValidaPistaLimiteSuperiorAvlSup() {
 		AeropuertoRegional a = new AeropuertoRegional("Burgos", "RGS", "Villafría",
-				coordVillanubla, "España", new double[] { 2999.9 }, 2,
+				coordVillanubla, PAIS, new double[] { 2999.9 }, 2,
 				AeropuertoRegional.MAX_CINTAS_REGIONAL, 100.0);
 		assertEquals(2999.9, a.getLongitudPistaMaxima(), ERROR_ADMISIBLE);
 	}
@@ -64,56 +65,56 @@ public class AeropuertoRegionalTest {
 	public void testInicializacionInvalidaNombreNulo() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional(null, "VLL", "Dir",
-				coordVillanubla, "España", new double[] { 2000.0 }, 2, 2, 100.0);
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 2, 2, 100.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaIataCorto() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VL", "Dir",
-				coordVillanubla, "España", new double[] { 2000.0 }, 2, 2, 100.0);
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 2, 2, 100.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaIataConDigito() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "V1L", "Dir",
-				coordVillanubla, "España", new double[] { 2000.0 }, 2, 2, 100.0);
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 2, 2, 100.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaCoordenadasNulas() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VLL", "Dir",
-				null, "España", new double[] { 2000.0 }, 2, 2, 100.0);
+				null, PAIS, new double[] { 2000.0 }, 2, 2, 100.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPistasNulas() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VLL", "Dir",
-				coordVillanubla, "España", null, 2, 2, 100.0);
+				coordVillanubla, PAIS, null, 2, 2, 100.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaSinPistas() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VLL", "Dir",
-				coordVillanubla, "España", new double[0], 2, 2, 100.0);
+				coordVillanubla, PAIS, new double[0], 2, 2, 100.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPistaCeroAvlInf() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VLL", "Dir",
-				coordVillanubla, "España", new double[] { 0.0 }, 2, 2, 100.0);
+				coordVillanubla, PAIS, new double[] { 0.0 }, 2, 2, 100.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPistaIgualALimiteAvlSup() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VLL", "Dir",
-				coordVillanubla, "España", new double[] { AeropuertoRegional.LONGITUD_MAXIMA_PISTA_CORTA },
+				coordVillanubla, PAIS, new double[] { AeropuertoRegional.LONGITUD_MAXIMA_PISTA_CORTA },
 				2, 2, 100.0);
 	}
 
@@ -121,7 +122,7 @@ public class AeropuertoRegionalTest {
 	public void testInicializacionInvalidaMaxCintasSuperaTresAvlSup() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VLL", "Dir",
-				coordVillanubla, "España", new double[] { 2000.0 }, 2,
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 2,
 				AeropuertoRegional.MAX_CINTAS_REGIONAL + 1, 100.0);
 	}
 
@@ -129,42 +130,42 @@ public class AeropuertoRegionalTest {
 	public void testInicializacionInvalidaTasaFijaCeroAvlInf() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VLL", "Dir",
-				coordVillanubla, "España", new double[] { 2000.0 }, 2, 2, 0.0);
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 2, 2, 0.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaTasaFijaNegativa() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VLL", "Dir",
-				coordVillanubla, "España", new double[] { 2000.0 }, 2, 2, -50.0);
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 2, 2, -50.0);
 	}
 	
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaNombreEspacios() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("   ", "VLL", "Dir",
-				coordVillanubla, "España", new double[] { 2000.0 }, 2, 2, 100.0);
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 2, 2, 100.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaIataNulo() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", null, "Dir",
-				coordVillanubla, "España", new double[] { 2000.0 }, 2, 2, 100.0);
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 2, 2, 100.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaMaxVuelosCeroAvlInf() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VLL", "Dir",
-				coordVillanubla, "España", new double[] { 2000.0 }, 0, 2, 100.0);
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 0, 2, 100.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaMaxCintasCeroAvlInf() {
 		@SuppressWarnings("unused")
 		AeropuertoRegional a = new AeropuertoRegional("Vll", "VLL", "Dir",
-				coordVillanubla, "España", new double[] { 2000.0 }, 2, 0, 100.0);
+				coordVillanubla, PAIS, new double[] { 2000.0 }, 2, 0, 100.0);
 	}
 
 	@Test

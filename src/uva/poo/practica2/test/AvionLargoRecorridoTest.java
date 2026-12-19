@@ -13,13 +13,14 @@ import uva.poo.practica2.AvionLargoRecorrido;
  * @author seraran
  */
 public class AvionLargoRecorridoTest {
-
+	private static final String MATRICULA = "EC-LRG";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private AvionLargoRecorrido avion;
 
 	@Before
 	public void setUp() {
-		avion = new AvionLargoRecorrido("EC-LRG", "Boeing 777", 20, 50, 230, 15000.0, 500, 3200.0);
+		avion = new AvionLargoRecorrido(MATRICULA, "Boeing 777", 20, 50, 230, 15000.0, 500, 3200.0);
 	}
 
 	@Test
@@ -40,19 +41,19 @@ public class AvionLargoRecorridoTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaCeroPlazasAvlInf() {
 		@SuppressWarnings("unused")
-		AvionLargoRecorrido a = new AvionLargoRecorrido("EC-LRG", "B777", 0, 0, 0, 10000.0, 200, 3200.0);
+		AvionLargoRecorrido a = new AvionLargoRecorrido(MATRICULA, "B777", 0, 0, 0, 10000.0, 200, 3200.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPrimeraNegativa() {
 		@SuppressWarnings("unused")
-		AvionLargoRecorrido a = new AvionLargoRecorrido("EC-LRG", "B777", -1, 10, 100, 10000.0, 200, 3200.0);
+		AvionLargoRecorrido a = new AvionLargoRecorrido(MATRICULA, "B777", -1, 10, 100, 10000.0, 200, 3200.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPistaMenorALimiteAvlInf() {
 		@SuppressWarnings("unused")
-		AvionLargoRecorrido a = new AvionLargoRecorrido("EC-LRG", "B777", 10, 20, 100, 10000.0, 200, 2999.9);
+		AvionLargoRecorrido a = new AvionLargoRecorrido(MATRICULA, "B777", 10, 20, 100, 10000.0, 200, 2999.9);
 	}
 
 	@Test
@@ -131,6 +132,6 @@ public class AvionLargoRecorridoTest {
 	@Test
 	public void testToStringContieneClaseYMatricula() {
 		assertTrue(avion.toString().contains("AvionLargoRecorrido"));
-		assertTrue(avion.toString().contains("EC-LRG"));
+		assertTrue(avion.toString().contains(MATRICULA));
 	}
 }

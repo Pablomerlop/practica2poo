@@ -15,13 +15,15 @@ import uva.poo.practica2.AvionRegional;
  * @author seraran
  */
 public class AvionRegionalTest {
-
+	private static final String MATRICULA = "EC-REG";
+	private static final String MODELO_ATR = "ATR 72";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private AvionRegional avion;
 
 	@Before
 	public void setUp() {
-		avion = new AvionRegional("EC-REG", "CRJ-900", 10, 70, 2000.0, 100, 2100.0);
+		avion = new AvionRegional(MATRICULA, "CRJ-900", 10, 70, 2000.0, 100, 2100.0);
 	}
 
 	@Test
@@ -76,75 +78,75 @@ public class AvionRegionalTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaModeloNulo() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", null, 10, 50, 1000.0, 50, 2000.0);
+		AvionRegional a = new AvionRegional(MATRICULA, null, 10, 50, 1000.0, 50, 2000.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaModeloVacio() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "  ", 10, 50, 1000.0, 50, 2000.0);
+		AvionRegional a = new AvionRegional(MATRICULA, "  ", 10, 50, 1000.0, 50, 2000.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaBusinessNegativa() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "CRJ", -1, 50, 1000.0, 50, 2000.0);
+		AvionRegional a = new AvionRegional(MATRICULA, "CRJ", -1, 50, 1000.0, 50, 2000.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaTuristaNegativa() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "CRJ", 10, -1, 1000.0, 50, 2000.0);
+		AvionRegional a = new AvionRegional(MATRICULA, "CRJ", 10, -1, 1000.0, 50, 2000.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaCeroPlazasAvlInf() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "CRJ", 0, 0, 1000.0, 50, 2000.0);
+		AvionRegional a = new AvionRegional(MATRICULA, "CRJ", 0, 0, 1000.0, 50, 2000.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaExcedeMaxPasajerosAvlSup() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "CRJ", 20, 81, 1000.0, 50, 2000.0);
+		AvionRegional a = new AvionRegional(MATRICULA, "CRJ", 20, 81, 1000.0, 50, 2000.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaEquipajeCeroAvlInf() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "CRJ", 10, 50, 0.0, 50, 2000.0);
+		AvionRegional a = new AvionRegional(MATRICULA, "CRJ", 10, 50, 0.0, 50, 2000.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaEquipajeExcedeMaximoAvlSup() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "CRJ", 10, 50,
+		AvionRegional a = new AvionRegional(MATRICULA, "CRJ", 10, 50,
 				AvionRegional.EQUIPAJE_MAXIMO_KG + 0.1, 50, 2000.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaMaxMaletasNegativo() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "CRJ", 10, 50, 1000.0, -1, 2000.0);
+		AvionRegional a = new AvionRegional(MATRICULA, "CRJ", 10, 50, 1000.0, -1, 2000.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaMaxMaletasExcedeLimiteAvlSup() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "CRJ", 10, 50, 1000.0,
+		AvionRegional a = new AvionRegional(MATRICULA, "CRJ", 10, 50, 1000.0,
 				AvionRegional.MAX_MALETAS_PERMITIDAS + 1, 2000.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPistaCeroAvlInf() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "CRJ", 10, 50, 1000.0, 50, 0.0);
+		AvionRegional a = new AvionRegional(MATRICULA, "CRJ", 10, 50, 1000.0, 50, 0.0);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPistaIgualALimiteAvlSup() {
 		@SuppressWarnings("unused")
-		AvionRegional a = new AvionRegional("EC-REG", "CRJ", 10, 50, 1000.0, 50,
+		AvionRegional a = new AvionRegional(MATRICULA, "CRJ", 10, 50, 1000.0, 50,
 				AvionRegional.LONGITUD_PISTA_MAXIMA_M);
 	}
 
@@ -209,20 +211,20 @@ public class AvionRegionalTest {
 	
 	@Test
 	public void testReferenciaAvionCompruebaAlcanceRegional() {
-		Avion avionGenerico = new AvionRegional("EC-R10", "ATR 72", 10, 60, 1500.0, 80, 2000.0);
+		Avion avionGenerico = new AvionRegional("EC-R10", MODELO_ATR, 10, 60, 1500.0, 80, 2000.0);
 		assertTrue(avionGenerico.puedeCubrirDistancia(500.0));
 		assertFalse(avionGenerico.puedeCubrirDistancia(900.0));
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testReferenciaAvionRechazaPrimeraEnRedistribucion() {
-		Avion avionGenerico = new AvionRegional("EC-R11", "ATR 72", 10, 60, 1500.0, 80, 2000.0);
+		Avion avionGenerico = new AvionRegional("EC-R11", MODELO_ATR, 10, 60, 1500.0, 80, 2000.0);
 		avionGenerico.redistribuirPlazas(1, 9, 60);
 	}
 
 	@Test
 	public void testReferenciaAvionNoEsDeCargaYNecesitaCinta() {
-		Avion avionGenerico = new AvionRegional("EC-R12", "ATR 72", 10, 60, 1500.0, 80, 2000.0);
+		Avion avionGenerico = new AvionRegional("EC-R12", MODELO_ATR, 10, 60, 1500.0, 80, 2000.0);
 		assertFalse(avionGenerico.esDeCarga());
 		assertTrue(avionGenerico.necesitaCintaRecogida());
 	}
@@ -259,6 +261,6 @@ public class AvionRegionalTest {
 	@Test
 	public void testToStringContieneClaseYMatricula() {
 		assertTrue(avion.toString().contains("AvionRegional"));
-		assertTrue(avion.toString().contains("EC-REG"));
+		assertTrue(avion.toString().contains(MATRICULA));
 	}
 }

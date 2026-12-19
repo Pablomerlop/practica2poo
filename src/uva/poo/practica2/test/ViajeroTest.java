@@ -24,7 +24,9 @@ import uva.poo.practica2.Vuelo;
  * @author seraran
  */
 public class ViajeroTest {
-
+	private static final String DNI_ANTONIO = "1234567Z";
+	private static final String NOMBRE_ANTONIO = "Antonio";
+	private static final String APELLIDOS_ANTONIO = "Gil Perez";
 	private static final double ERROR_ADMISIBLE = 0.001;
 	private static final String CLAVE_CREAR = "J1M6Nv65_B1R8T3X";
 	private static final String CLAVE_AUTORIZAR = "G1bR13l1_A7k2M9P";
@@ -38,7 +40,7 @@ public class ViajeroTest {
 
 	@Before
 	public void setUp() {
-		viajero = new Viajero("1234567Z", "Antonio", "Gil Perez", 3);
+		viajero = new Viajero(DNI_ANTONIO, NOMBRE_ANTONIO, APELLIDOS_ANTONIO, 3);
 		maletaEstandar = new MaletaEstandar("M1", 15.0, "50x40x20");
 		maletaCabina = new MaletaCabina("M2", 8.0, "40x30x20");
 		equipajeEspecial = new EquipajeEspecial("M3", 25.0, "140x30x30", "Esquís");
@@ -48,9 +50,9 @@ public class ViajeroTest {
 
 	@Test
 	public void testEstadoInicialDatosPersonales() {
-		assertEquals("1234567Z", viajero.getIdentificador());
-		assertEquals("Antonio", viajero.getNombre());
-		assertEquals("Gil Perez", viajero.getApellidos());
+		assertEquals(DNI_ANTONIO, viajero.getIdentificador());
+		assertEquals(NOMBRE_ANTONIO, viajero.getNombre());
+		assertEquals(APELLIDOS_ANTONIO, viajero.getApellidos());
 	}
 
 	@Test
@@ -77,43 +79,43 @@ public class ViajeroTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaDniNulo() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero(null, "Antonio", "Gil Perez", 1);
+		Viajero v = new Viajero(null, NOMBRE_ANTONIO, APELLIDOS_ANTONIO, 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaDniVacio() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero("  ", "Antonio", "Gil Perez", 1);
+		Viajero v = new Viajero("  ", NOMBRE_ANTONIO, APELLIDOS_ANTONIO, 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaNombreNulo() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero("1234567Z", null, "Gil Perez", 1);
+		Viajero v = new Viajero(DNI_ANTONIO, null, APELLIDOS_ANTONIO, 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaNombreVacio() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero("1234567Z", "   ", "Gil Perez", 1);
+		Viajero v = new Viajero(DNI_ANTONIO, "   ", APELLIDOS_ANTONIO, 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaApellidosNulos() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero("1234567Z", "Antonio", null, 1);
+		Viajero v = new Viajero(DNI_ANTONIO, NOMBRE_ANTONIO, null, 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaApellidosVacios() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero("1234567Z", "Antonio", "   ", 1);
+		Viajero v = new Viajero(DNI_ANTONIO, NOMBRE_ANTONIO, "   ", 1);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaMaxMaletasNegativo() {
 		@SuppressWarnings("unused")
-		Viajero v = new Viajero("1234567Z", "Antonio", "Gil Perez", -1);
+		Viajero v = new Viajero(DNI_ANTONIO, NOMBRE_ANTONIO, APELLIDOS_ANTONIO, -1);
 	}
 
 	@Test(expected = IllegalStateException.class)
@@ -373,12 +375,12 @@ public class ViajeroTest {
 
 	@Test
 	public void testEqualsPorIdentificador() {
-		Viajero igual = new Viajero("1234567Z", "Otro", "Nombre", 0);
-		Viajero distinto = new Viajero("9999999X", "Antonio", "Gil Perez", 3);
+		Viajero igual = new Viajero(DNI_ANTONIO, "Otro", "Nombre", 0);
+		Viajero distinto = new Viajero("9999999X", NOMBRE_ANTONIO, APELLIDOS_ANTONIO, 3);
 		assertEquals(viajero, igual);
 		assertNotEquals(viajero, distinto);
 		assertNotEquals(viajero, null);
-		assertNotEquals(viajero, "1234567Z");
+		assertNotEquals(viajero, DNI_ANTONIO);
 	}
 	
 	@Test
@@ -433,7 +435,7 @@ public class ViajeroTest {
 
 	@Test
 	public void testToStringContieneIdentificador() {
-		assertTrue(viajero.toString().contains("1234567Z"));
+		assertTrue(viajero.toString().contains(DNI_ANTONIO));
 	}
 
 }

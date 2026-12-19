@@ -20,8 +20,9 @@ import uva.poo.practica2.MaletaEstandar;
  * @author seraran
  */
 public class CintaRecogidaTest {
-
+	private static final String DIM_PEQUENA = "20x20x20";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private CintaRecogida cintaConvencional;
 	private CintaRecogida cintaEspecial;
 	private Maleta maletaEstandar1;
@@ -89,12 +90,12 @@ public class CintaRecogidaTest {
 	}
 
 	@Test
-	public void testCintaConvencionalNorequiereInfraestructuraEspecial() {
+	public void testCintaConvencionalNoRequiereInfraestructuraEspecial() {
 		assertFalse(cintaConvencional.requiereInfraestructuraEspecial());
 	}
 
 	@Test
-	public void testCintaEspecialrequiereInfraestructuraEspecial() {
+	public void testCintaEspecialRequiereInfraestructuraEspecial() {
 		assertTrue(cintaEspecial.requiereInfraestructuraEspecial());
 	}
 
@@ -204,10 +205,10 @@ public class CintaRecogidaTest {
 
 	@Test(expected = IllegalStateException.class)
 	public void testDepositarMaletaSuperandoMaxMaletas() {
-		cintaConvencional.depositarMaleta(new MaletaEstandar("A1", 10.0, "20x20x20"));
-		cintaConvencional.depositarMaleta(new MaletaEstandar("A2", 10.0, "20x20x20"));
-		cintaConvencional.depositarMaleta(new MaletaEstandar("A3", 10.0, "20x20x20"));
-		cintaConvencional.depositarMaleta(new MaletaEstandar("A4", 10.0, "20x20x20"));
+		cintaConvencional.depositarMaleta(new MaletaEstandar("A1", 10.0, DIM_PEQUENA));
+		cintaConvencional.depositarMaleta(new MaletaEstandar("A2", 10.0, DIM_PEQUENA));
+		cintaConvencional.depositarMaleta(new MaletaEstandar("A3", 10.0, DIM_PEQUENA));
+		cintaConvencional.depositarMaleta(new MaletaEstandar("A4", 10.0, DIM_PEQUENA));
 	}
 
 	@Test(expected = IllegalArgumentException.class)

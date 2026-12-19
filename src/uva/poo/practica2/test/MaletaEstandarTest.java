@@ -14,8 +14,9 @@ import uva.poo.practica2.MaletaEstandar;
  * @author seraran
  */
 public class MaletaEstandarTest {
-
+	private static final String DIM_ESTANDAR = "50x40x20";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private MaletaEstandar maleta;
 	private LocalDateTime fechaRecogida;
 
@@ -40,37 +41,37 @@ public class MaletaEstandarTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaIdNulo() {
 		@SuppressWarnings("unused")
-		MaletaEstandar m = new MaletaEstandar(null, 15.0, "50x40x20");
+		MaletaEstandar m = new MaletaEstandar(null, 15.0, DIM_ESTANDAR);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaIdVacio() {
 		@SuppressWarnings("unused")
-		MaletaEstandar m = new MaletaEstandar("", 15.0, "50x40x20");
+		MaletaEstandar m = new MaletaEstandar("", 15.0, DIM_ESTANDAR);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaIdEspacios() {
 		@SuppressWarnings("unused")
-		MaletaEstandar m = new MaletaEstandar("   ", 15.0, "50x40x20");
+		MaletaEstandar m = new MaletaEstandar("   ", 15.0, DIM_ESTANDAR);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPesoCeroAvlInf() {
 		@SuppressWarnings("unused")
-		MaletaEstandar m = new MaletaEstandar("ME01", 0.0, "50x40x20");
+		MaletaEstandar m = new MaletaEstandar("ME01", 0.0, DIM_ESTANDAR);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPesoNegativo() {
 		@SuppressWarnings("unused")
-		MaletaEstandar m = new MaletaEstandar("ME01", -5.0, "50x40x20");
+		MaletaEstandar m = new MaletaEstandar("ME01", -5.0, DIM_ESTANDAR);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPesoExcedeMaximoAvlSup() {
 		@SuppressWarnings("unused")
-		MaletaEstandar m = new MaletaEstandar("ME01", MaletaEstandar.PESO_MAXIMO_KG + 0.01, "50x40x20");
+		MaletaEstandar m = new MaletaEstandar("ME01", MaletaEstandar.PESO_MAXIMO_KG + 0.01, DIM_ESTANDAR);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
@@ -126,7 +127,7 @@ public class MaletaEstandarTest {
 	}
 
 	@Test
-	public void testrequiereManipulacionEspecialEsFalse() {
+	public void testRequiereManipulacionEspecialEsFalse() {
 		assertFalse(maleta.requiereManipulacionEspecial());
 	}
 

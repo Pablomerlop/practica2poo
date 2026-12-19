@@ -14,14 +14,15 @@ import uva.poo.practica2.MaletaCabina;
  * @author seraran
  */
 public class MaletaCabinaTest {
-
+	private static final String DIM_CABINA = "40x30x20";
 	private static final double ERROR_ADMISIBLE = 0.001;
+	
 	private MaletaCabina maleta;
 	private LocalDateTime fechaRecogida;
 
 	@Before
 	public void setUp() {
-		maleta = new MaletaCabina("MC01", 8.0, "40x30x20");
+		maleta = new MaletaCabina("MC01", 8.0, DIM_CABINA);
 		fechaRecogida = LocalDateTime.of(2026, 10, 20, 15, 0);
 	}
 
@@ -40,31 +41,31 @@ public class MaletaCabinaTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaIdNulo() {
 		@SuppressWarnings("unused")
-		MaletaCabina m = new MaletaCabina(null, 5.0, "40x30x20");
+		MaletaCabina m = new MaletaCabina(null, 5.0, DIM_CABINA);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaIdVacio() {
 		@SuppressWarnings("unused")
-		MaletaCabina m = new MaletaCabina("   ", 5.0, "40x30x20");
+		MaletaCabina m = new MaletaCabina("   ", 5.0, DIM_CABINA);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPesoCeroAvlInf() {
 		@SuppressWarnings("unused")
-		MaletaCabina m = new MaletaCabina("MC01", 0.0, "40x30x20");
+		MaletaCabina m = new MaletaCabina("MC01", 0.0, DIM_CABINA);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPesoNegativo() {
 		@SuppressWarnings("unused")
-		MaletaCabina m = new MaletaCabina("MC01", -2.0, "40x30x20");
+		MaletaCabina m = new MaletaCabina("MC01", -2.0, DIM_CABINA);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
 	public void testInicializacionInvalidaPesoExcedeMaximoAvlSup() {
 		@SuppressWarnings("unused")
-		MaletaCabina m = new MaletaCabina("MC01", MaletaCabina.PESO_MAXIMO_KG + 0.01, "40x30x20");
+		MaletaCabina m = new MaletaCabina("MC01", MaletaCabina.PESO_MAXIMO_KG + 0.01, DIM_CABINA);
 	}
 
 	@Test(expected = IllegalArgumentException.class)
@@ -112,7 +113,7 @@ public class MaletaCabinaTest {
 	}
 
 	@Test
-	public void testrequiereManipulacionEspecialEsFalse() {
+	public void testRequiereManipulacionEspecialEsFalse() {
 		assertFalse(maleta.requiereManipulacionEspecial());
 	}
 

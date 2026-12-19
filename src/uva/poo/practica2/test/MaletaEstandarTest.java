@@ -126,7 +126,7 @@ public class MaletaEstandarTest {
 	}
 
 	@Test
-	public void testEsEquipajeEspecialEsFalse() {
+	public void testrequiereManipulacionEspecialEsFalse() {
 		assertFalse(maleta.requiereManipulacionEspecial());
 	}
 

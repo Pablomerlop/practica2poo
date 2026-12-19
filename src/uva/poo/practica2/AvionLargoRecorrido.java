@@ -56,14 +56,6 @@ public class AvionLargoRecorrido extends Avion {
 					"Un avión de largo recorrido debe mantener al menos una plaza operativa.");
 		}
 	}
-
-	@Override
-	public boolean puedeCubrirDistancia(double distanciaKm) {
-		if (distanciaKm < 0) {
-			throw new IllegalArgumentException("La distancia no puede ser negativa.");
-		}
-		return true;
-	}
 	
 	@Override
 	protected boolean cumpleAlcance(double distanciaKm) {

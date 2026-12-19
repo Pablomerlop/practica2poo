@@ -77,14 +77,6 @@ public class AvionRegional extends Avion {
 			throw new IllegalArgumentException("Un avión regional debe mantener al menos una plaza operativa.");
 		}
 	}
-
-	@Override
-	public boolean puedeCubrirDistancia(double distanciaKm) {
-		if (distanciaKm < 0) {
-			throw new IllegalArgumentException("La distancia no puede ser negativa.");
-		}
-		return distanciaKm < DISTANCIA_MAXIMA_KM;
-	}
 	
 	@Override
 	protected boolean cumpleAlcance(double distanciaKm) {

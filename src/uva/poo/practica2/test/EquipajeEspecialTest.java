@@ -124,7 +124,7 @@ public class EquipajeEspecialTest {
 	}
 
 	@Test
-	public void testEsEquipajeEspecialEsTrue() {
+	public void testrequiereManipulacionEspecialEsTrue() {
 		assertTrue(equipaje.requiereManipulacionEspecial());
 	}
 

@@ -89,12 +89,12 @@ public class CintaRecogidaTest {
 	}
 
 	@Test
-	public void testCintaConvencionalNoEsEspecial() {
+	public void testCintaConvencionalNorequiereInfraestructuraEspecial() {
 		assertFalse(cintaConvencional.requiereInfraestructuraEspecial());
 	}
 
 	@Test
-	public void testCintaEspecialEsEspecial() {
+	public void testCintaEspecialrequiereInfraestructuraEspecial() {
 		assertTrue(cintaEspecial.requiereInfraestructuraEspecial());
 	}
 

@@ -25,7 +25,7 @@ public abstract class CintaRecogida implements Identificable, Cloneable {
 	 * @param capacidadMaxima peso máximo soportado en kilogramos
 	 * @param maxMaletas número máximo de maletas simultáneas
 	 * @throws IllegalArgumentException cuando identificador es null o vacío
-	 * @throws IllegalArgumentException cuando capacidadMaxima <= 0 o maxMaletas <= 0
+	 * @throws IllegalArgumentException cuando capacidadMaxima o maxMaletas son menores o iguales que cero.
 	 */
 	protected CintaRecogida(String identificador, double capacidadMaxima, int maxMaletas) {
 		if (identificador == null || identificador.trim().isEmpty()) {

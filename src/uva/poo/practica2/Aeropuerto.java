@@ -412,6 +412,16 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		return vuelo;
 	}
 
+	/**
+	 * Realiza el embarque de todos los pasajeros de un vuelo con las tarjetas proporcionadas.
+	 * 
+	 * @param idVuelo código del vuelo a embarcar
+	 * @param tarjetas array de tarjetas de embarque correspondientes a los pasajeros
+	 * @throws IllegalArgumentException cuando algún argumento es null, el vuelo no existe,
+	 * la longitud de tarjetas no coincide con el número de pasajeros o alguna tarjeta es null
+	 * @throws IllegalStateException cuando el vuelo está cancelado, ya ha despegado
+	 * o algún pasajero ya había embarcado
+	 */
 	public void realizarEmbarque(String idVuelo, TarjetaEmbarque[] tarjetas) {
 		if (tarjetas == null) {
 			throw new IllegalArgumentException("El array de tarjetas no puede ser null.");
@@ -431,6 +441,14 @@ public abstract class Aeropuerto implements Identificable, Cloneable {
 		}
 	}
 
+	/**
+	 * Realiza el embarque de todos los pasajeros asignados a un vuelo autorizando sus tarjetas.
+	 * 
+	 * @param idVuelo código del vuelo a embarcar
+	 * @throws IllegalArgumentException cuando idVuelo == null o el vuelo no existe
+	 * @throws IllegalStateException cuando el vuelo está cancelado, ya ha despegado
+	 * o algún pasajero ya había embarcado
+	 */
 	public void realizarEmbarque(String idVuelo) {
 		Vuelo vuelo = obtenerVueloParaEmbarque(idVuelo);
 		ArrayList<Viajero> pasajeros = vuelo.getViajerosInternos();
